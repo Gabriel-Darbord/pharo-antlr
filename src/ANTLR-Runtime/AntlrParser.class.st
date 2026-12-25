@@ -426,8 +426,7 @@ AntlrParser >> pushOperatorOf: aStateNumber leftLabel: aLabel isList: aBoolean [
 
 	| left |
 	left := context.
-	context := AntlrRuleTree new
-		           rule: left rule;
+	context := left rule newNode
 		           parent: left parent;
 		           invokingState: left invokingState;
 		           start: left start;
@@ -557,13 +556,13 @@ AntlrParser >> synchronize [
 { #category : 'listening' }
 AntlrParser >> tellEnter [
 
-	listeners do: [ :each | each enterRule: context ]
+	listeners do: [ :each | each onEnter: context ]
 ]
 
 { #category : 'listening' }
 AntlrParser >> tellExit [
 
-	listeners do: [ :each | each exitRule: context ]
+	listeners do: [ :each | each onExit: context ]
 ]
 
 { #category : 'testing' }

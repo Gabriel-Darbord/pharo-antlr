@@ -12,7 +12,7 @@ Class {
 { #category : 'visiting' }
 AntlrErrorTree >> acceptVisitor: aVisitor [
 
-	^ aVisitor visitError: self
+	^ aVisitor onError: self
 ]
 
 { #category : 'testing' }
@@ -31,5 +31,5 @@ AntlrErrorTree >> isMissing [
 { #category : 'visiting' }
 AntlrErrorTree >> tellListener: aListener [
 
-	aListener visitError: self
+	aListener onError: self
 ]

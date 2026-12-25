@@ -11,7 +11,7 @@ I hold what stands for the code that a grammar has inside. A grammar has its cod
 
 The blocks of a lexer rule get the lexer. The blocks of a parser rule get the parser and the node of the rule in the tree. They can take fewer arguments.
 
-A grammar with the option superClass, or with members, needs a class: AntlrLexer or AntlrParser when the blocks do all the work, or a subclass that does what these members do.
+A grammar with the option superClass, or with members, needs a class: AntlrLexer or AntlrParser when the blocks do all the work, or a subclass that does what these members do. For the option contextSuperClass, nodeClass: takes a subclass of AntlrRuleTree. This one is not required, because the tree has the same nodes without it.
 "
 Class {
 	#name : 'AntlrEmbeddedCode',
@@ -21,7 +21,8 @@ Class {
 		'used',
 		'isIgnoringActions',
 		'lexerClass',
-		'parserClass'
+		'parserClass',
+		'nodeClass'
 	],
 	#category : 'ANTLR-Runtime-Embedded Code',
 	#package : 'ANTLR-Runtime',
@@ -149,6 +150,19 @@ AntlrEmbeddedCode >> message: anIndex of: aRuleName do: aBlock [
 		as: #fail
 		number: anIndex
 		of: aRuleName
+]
+
+{ #category : 'blocks' }
+AntlrEmbeddedCode >> nodeClass [
+
+	^ nodeClass
+]
+
+{ #category : 'blocks' }
+AntlrEmbeddedCode >> nodeClass: aClass [
+	"aClass is a subclass of AntlrRuleTree. All nodes of rules are made from it."
+
+	nodeClass := aClass
 ]
 
 { #category : 'blocks' }

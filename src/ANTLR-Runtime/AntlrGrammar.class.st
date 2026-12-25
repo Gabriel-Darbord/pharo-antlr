@@ -240,7 +240,8 @@ AntlrGrammar >> prepareParser: aCompiledParser log: aLog [
 	rules := AntlrStepBuilder new
 		         compiled: parser;
 		         code: binder;
-		         build
+		         build.
+	code nodeClass ifNotNil: [ :class | rules do: [ :each | each nodeClass: class ] ]
 ]
 
 { #category : 'accessing' }

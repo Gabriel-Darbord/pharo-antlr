@@ -15,7 +15,7 @@ Class {
 { #category : 'visiting' }
 AntlrTokenTree >> acceptVisitor: aVisitor [
 
-	^ aVisitor visitToken: self
+	^ aVisitor onToken: self
 ]
 
 { #category : 'testing' }
@@ -51,7 +51,7 @@ AntlrTokenTree >> stop [
 { #category : 'visiting' }
 AntlrTokenTree >> tellListener: aListener [
 
-	aListener visitToken: self
+	aListener onToken: self
 ]
 
 { #category : 'accessing' }

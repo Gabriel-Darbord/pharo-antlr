@@ -10,6 +10,8 @@ Internal representation
 	labels: whether a label stands for a list, by its name
 	argumentNames: the names of my arguments
 	beginning, ending, handler, final: the blocks for the code around me, or nil
+	nodeClass: the class of my nodes, AntlrRuleTree or a subclass
+	vocabulary: the names of the tokens
 "
 Class {
 	#name : 'AntlrParserRule',
@@ -26,7 +28,8 @@ Class {
 		'ending',
 		'handler',
 		'final',
-		'vocabulary'
+		'vocabulary',
+		'nodeClass'
 	],
 	#category : 'ANTLR-Runtime-Parsing',
 	#package : 'ANTLR-Runtime',
@@ -133,7 +136,8 @@ AntlrParserRule >> initialize [
 	super initialize.
 	isLeftRecursive := false.
 	labels := Dictionary new.
-	argumentNames := #(  )
+	argumentNames := #(  ).
+	nodeClass := AntlrRuleTree
 ]
 
 { #category : 'accessing' }
@@ -172,6 +176,20 @@ AntlrParserRule >> name: anObject [
 	name := anObject
 ]
 
+{ #category : 'running' }
+AntlrParserRule >> newNode [
+
+	^ nodeClass new
+		  rule: self;
+		  yourself
+]
+
+{ #category : 'accessing' }
+AntlrParserRule >> nodeClass: aClass [
+
+	nodeClass := aClass
+]
+
 { #category : 'printing' }
 AntlrParserRule >> printOn: aStream [
 
@@ -199,8 +217,7 @@ AntlrParserRule >> runOn: aParser precedence: aPrecedence with: values [
 
 	| node caller |
 	caller := aParser context.
-	node := AntlrRuleTree new
-		        rule: self;
+	node := self newNode
 		        parent: caller;
 		        invokingState: aParser state;
 		        yourself.

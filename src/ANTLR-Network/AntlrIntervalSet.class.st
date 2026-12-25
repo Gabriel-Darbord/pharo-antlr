@@ -2,13 +2,13 @@
 I am a set of integers, kept as sorted intervals that neither touch nor overlap.
 The integers are code points when I label a transition of a lexer, and token types when I label one of a parser. The number -1 stands for the end of the input.
 
-	(AntlrIntervalSet from: $a codePoint to: $z codePoint) includes: $k codePoint. """"true""""
+	(AntlrIntervalSet from: $a codePoint to: $z codePoint) includes: $k codePoint. ""true""
 
 	AntlrIntervalSet new
 		add: 1;
 		add: 2;
 		add: 9;
-		printString. """"{1..2, 9}""""
+		printString. ""{1..2, 9}""
 
 Internal representation
 	bounds: an Array holding the first and the last integer of each interval, one after the other

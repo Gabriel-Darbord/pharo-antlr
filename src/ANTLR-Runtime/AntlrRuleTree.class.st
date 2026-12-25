@@ -1,11 +1,11 @@
 "
 I am the node of a rule. My children are what the rule matched, in the order of the source.
 
-	tree ruleName. """"the rule""""
-	tree label. """"the name after # in the alternative that was taken, or nil""""
-	tree at: 'left'. """"what the label left = ... stands for""""
-	tree childrenNamed: 'expr'. """"the nodes of a rule""""
-	tree tokensNamed: 'ID'. """"the tokens of a type""""
+	tree ruleName. ""the rule""
+	tree label. ""the name after # in the alternative that was taken, or nil""
+	tree at: 'left'. ""what the label left = ... stands for""
+	tree childrenNamed: 'expr'. ""the nodes of a rule""
+	tree tokensNamed: 'ID'. ""the tokens of a type""
 
 Internal representation
 	rule: the parser rule
@@ -40,7 +40,7 @@ Class {
 { #category : 'visiting' }
 AntlrRuleTree >> acceptVisitor: aVisitor [
 
-	^ aVisitor visitRule: self
+	^ aVisitor dispatch: self
 ]
 
 { #category : 'adding' }
@@ -169,10 +169,17 @@ AntlrRuleTree >> label: anObject [
 ]
 
 { #category : 'printing' }
+AntlrRuleTree >> printNameOn: aStream [
+
+	aStream << rule name
+]
+
+{ #category : 'printing' }
 AntlrRuleTree >> printTreeOn: aStream [
 
-	children ifEmpty: [ ^ aStream << rule name ].
-	aStream << '(' << rule name.
+	children ifEmpty: [ ^ self printNameOn: aStream ].
+	aStream << '('.
+	self printNameOn: aStream.
 	children do: [ :each |
 			aStream space.
 			each printTreeOn: aStream ].
@@ -237,9 +244,9 @@ AntlrRuleTree >> stop: anObject [
 { #category : 'visiting' }
 AntlrRuleTree >> tellListener: aListener [
 
-	aListener enterRule: self.
+	aListener onEnter: self.
 	children do: [ :each | each tellListener: aListener ].
-	aListener exitRule: self
+	aListener onExit: self
 ]
 
 { #category : 'accessing' }

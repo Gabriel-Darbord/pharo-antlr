@@ -78,6 +78,9 @@ AntlrRuleMover >> newRuleFor: aLiteral number: anInteger [
 		token: grammar token;
 		name: 'T__' , anInteger printString;
 		sourceName: grammar sourceName;
+		sourceText: ('{1}: {2};' format: {
+						 rule name.
+						 aLiteral });
 		isImplicit: true;
 		block: (literal asBlockFrom: grammar token).
 	^ rule

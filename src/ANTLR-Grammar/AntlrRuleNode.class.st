@@ -15,6 +15,7 @@ Internal representation
 	isLeftRecursive: true when I was rewritten because I called myself on my left
 	isImplicit: true for the rule made from a literal of a combined grammar
 	sourceName: the file I come from
+	sourceText: how I am written in the grammar
 "
 Class {
 	#name : 'AntlrRuleNode',
@@ -34,7 +35,8 @@ Class {
 		'block',
 		'isLeftRecursive',
 		'isImplicit',
-		'sourceName'
+		'sourceName',
+		'sourceText'
 	],
 	#category : 'ANTLR-Grammar-Nodes',
 	#package : 'ANTLR-Grammar',
@@ -289,4 +291,17 @@ AntlrRuleNode >> sourceName [
 AntlrRuleNode >> sourceName: anObject [
 
 	sourceName := anObject
+]
+
+{ #category : 'accessing' }
+AntlrRuleNode >> sourceText [
+	"Answer me as I am written in the grammar."
+
+	^ sourceText
+]
+
+{ #category : 'accessing' }
+AntlrRuleNode >> sourceText: aString [
+
+	sourceText := aString
 ]

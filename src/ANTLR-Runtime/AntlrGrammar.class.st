@@ -244,6 +244,13 @@ AntlrGrammar >> prepareParser: aCompiledParser log: aLog [
 	code nodeClass ifNotNil: [ :class | rules do: [ :each | each nodeClass: class ] ]
 ]
 
+{ #category : 'printing' }
+AntlrGrammar >> printOn: aStream [
+
+	super printOn: aStream.
+	(parser ifNil: [ lexer ]) ifNotNil: [ :main | aStream << ' (' << main name << ')' ]
+]
+
 { #category : 'accessing' }
 AntlrGrammar >> rules [
 

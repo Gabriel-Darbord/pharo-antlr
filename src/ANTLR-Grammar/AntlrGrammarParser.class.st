@@ -10,6 +10,7 @@ Internal representation
 	position: the index of the token to read next
 	log: where I report problems
 	sourceName: the name of the file, for the messages
+	source: the text of the file
 "
 Class {
 	#name : 'AntlrGrammarParser',
@@ -18,7 +19,8 @@ Class {
 		'tokens',
 		'position',
 		'log',
-		'sourceName'
+		'sourceName',
+		'source'
 	],
 	#category : 'ANTLR-Grammar-Reading',
 	#package : 'ANTLR-Grammar',
@@ -43,7 +45,10 @@ AntlrGrammarParser class >> parse: aString named: aName log: aLog [
 	| scanner |
 	scanner := AntlrGrammarScanner on: aString named: aName log: aLog.
 	^ (self new
-		   setTokens: scanner scanTokens name: aName log: aLog;
+		   setSource: aString
+		   tokens: scanner scanTokens
+		   name: aName
+		   log: aLog;
 		   yourself) parseGrammar
 ]
 
@@ -548,10 +553,14 @@ AntlrGrammarParser >> parseRuleCall [
 { #category : 'parsing - grammar' }
 AntlrGrammarParser >> parseRuleOrModeOf: aGrammar [
 
+	| first rule |
 	(self isAt: #mode) ifTrue: [ ^ self parseModeOf: aGrammar ].
-	aGrammar rules add: ((self isAt: #ruleName)
-			 ifTrue: [ self parseParserRule ]
-			 ifFalse: [ self parseLexerRuleIn: aGrammar ])
+	first := self current.
+	rule := first type = #ruleName
+		        ifTrue: [ self parseParserRule ]
+		        ifFalse: [ self parseLexerRuleIn: aGrammar ].
+	rule sourceText: (source copyFrom: first start to: (tokens at: position - 1) stop).
+	aGrammar rules add: rule
 ]
 
 { #category : 'parsing - elements' }
@@ -622,8 +631,9 @@ AntlrGrammarParser >> reportMissingSemicolonOf: aRule [
 ]
 
 { #category : 'initialization' }
-AntlrGrammarParser >> setTokens: aCollection name: aName log: aLog [
+AntlrGrammarParser >> setSource: aString tokens: aCollection name: aName log: aLog [
 
+	source := aString.
 	tokens := aCollection.
 	sourceName := aName.
 	log := aLog.

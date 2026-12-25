@@ -116,14 +116,22 @@ AntlrParseTree >> select: aBlock [
 ]
 
 { #category : 'accessing' }
-AntlrParseTree >> sourceText [
-	"Answer my piece of the source as it is written there."
+AntlrParseTree >> sourceInterval [
+	"Answer the places of my first and last characters in the source. The interval is empty when I have no text."
 
 	| first last |
 	first := self start.
 	last := self stop.
-	(first isNil or: [ last isNil or: [ last stop < first start ] ]) ifTrue: [ ^ '' ].
-	^ first source copyFrom: first start to: last stop
+	^ (first isNil or: [ last isNil or: [ last stop < first start ] ])
+		  ifTrue: [ 1 to: 0 ]
+		  ifFalse: [ first start to: last stop ]
+]
+
+{ #category : 'accessing' }
+AntlrParseTree >> sourceText [
+	"Answer my piece of the source as it is written there."
+
+	^ self sourceInterval ifEmpty: [ '' ] ifNotEmpty: [ :interval | self wholeSource copyFrom: interval first to: interval last ]
 ]
 
 { #category : 'accessing' }
@@ -152,4 +160,11 @@ AntlrParseTree >> text [
 	"Answer the text of my tokens, without what the parser did not see, such as spaces."
 
 	^ String streamContents: [ :stream | self leavesDo: [ :each | stream << each token text ] ]
+]
+
+{ #category : 'accessing' }
+AntlrParseTree >> wholeSource [
+	"Answer the text that was parsed."
+
+	^ self start ifNil: [ '' ] ifNotNil: [ :first | first source ]
 ]

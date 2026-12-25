@@ -22,7 +22,9 @@ AntlrEscapesTest >> testCodePointsBeyondTheFirstPlane [
 	"The two last ones write the character as two escape sequences and as one."
 
 	self
-		assert: (AntlrEscapes codePointsOf: '''' , (String with: (Character value: 16r1F600)) , '\uD83D\uDE00\u{1F600}''')
+		assert: (AntlrEscapes codePointsOf:
+				 (String streamContents: [ :stream |
+					  stream << '''' << (String with: (Character value: 16r1F600)) << '\uD83D\uDE00\u{1F600}''' ]))
 		equals: #( 16r1F600 16r1F600 16r1F600 )
 ]
 

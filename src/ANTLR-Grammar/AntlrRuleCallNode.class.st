@@ -12,7 +12,8 @@ Class {
 	#instVars : [
 		'name',
 		'arguments',
-		'precedence'
+		'precedence',
+		'argumentsIndex'
 	],
 	#category : 'ANTLR-Grammar-Nodes',
 	#package : 'ANTLR-Grammar',
@@ -35,6 +36,19 @@ AntlrRuleCallNode >> arguments [
 AntlrRuleCallNode >> arguments: anObject [
 
 	arguments := anObject
+]
+
+{ #category : 'accessing' }
+AntlrRuleCallNode >> argumentsIndex [
+	"Answer my number among the calls with arguments in my rule, or nil."
+
+	^ argumentsIndex
+]
+
+{ #category : 'accessing' }
+AntlrRuleCallNode >> argumentsIndex: anInteger [
+
+	argumentsIndex := anInteger
 ]
 
 { #category : 'testing' }

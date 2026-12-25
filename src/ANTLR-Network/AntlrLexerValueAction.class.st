@@ -15,6 +15,12 @@ Class {
 	#tag : 'Lexer Actions'
 }
 
+{ #category : 'testing' }
+AntlrLexerValueAction class >> isAbstract [
+
+	^ self == AntlrLexerValueAction
+]
+
 { #category : 'instance creation' }
 AntlrLexerValueAction class >> value: anInteger [
 

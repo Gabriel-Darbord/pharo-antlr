@@ -1,0 +1,174 @@
+"
+I test how a lexer cuts a text into tokens.
+"
+Class {
+	#name : 'AntlrLexerTest',
+	#superclass : 'TestCase',
+	#category : 'ANTLR-Tests-Runtime',
+	#package : 'ANTLR-Tests',
+	#tag : 'Runtime'
+}
+
+{ #category : 'tests' }
+AntlrLexerTest >> lex: aString with: aGrammar [
+	"Answer the name and the text of each token before the end."
+
+	| grammar |
+	grammar := AntlrGrammar fromString: aGrammar.
+	^ ' ' join: ((grammar tokensOf: aString) allButLast collect: [ :each |
+				   String streamContents: [ :stream |
+					   stream << (grammar lexer vocabulary displayNameAt: each type) << ':' << (AntlrToken visibleFormOf: each text) ] ])
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testCaseInsensitive [
+
+	self
+		assert: (self
+				 lex: 'SeLect x'
+				 with: 'lexer grammar L; options { caseInsensitive = true; } S : ''select'' ; ID : [a-z]+ ; WS : '' '' -> skip ;')
+		equals: '''select'':SeLect ID:x'
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testChannel [
+
+	| grammar tokens |
+	grammar := AntlrGrammar fromString:
+		           'lexer grammar L; channels { NOTES } A : [a] ; WS : '' '' -> channel(HIDDEN) ; N : ''#'' -> channel(NOTES) ;'.
+	tokens := grammar tokensOf: 'a #'.
+	self assert: (tokens collect: [ :each | each channel ]) equals: #( 0 1 2 0 )
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testCharacterBeyondThePlane [
+	"A character counts as one, also when its code is above 65535."
+
+	| grammar tokens source |
+	grammar := AntlrGrammar fromString: 'lexer grammar L; SMILE : [\u{1F600}-\u{1F64F}]+ ; A : ''a'' ;'.
+	source := String with: 16r1F600 asCharacter with: 16r1F64F asCharacter with: $a.
+	tokens := grammar tokensOf: source.
+	self assert: (tokens collect: [ :each | each type ]) equals: #( 1 2 -1 ).
+	self assert: (tokens collect: [ :each | each column ]) equals: #( 0 2 3 ).
+	self assert: tokens first stop equals: 2
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testEndOfTextInARule [
+
+	self
+		assert: (self lex: 'a a' with: 'lexer grammar L; LAST : ''a'' EOF ; A : ''a'' ; WS : '' '' -> skip ;')
+		equals: '''a'':a LAST:a'
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testError [
+
+	| lexer |
+	lexer := (AntlrGrammar fromString: 'lexer grammar L; A : ''abc'' ;') lexerOn: ('ab{1}abc?' format: { String lf }).
+	self assert: (lexer tokens collect: [ :each | each type ]) equals: #( 1 -1 ).
+	self
+		assert: (lexer errors collect: [ :each | each printString ] as: Array)
+		equals: #( 'line 1:0 token recognition error at: ''ab\n''' 'line 2:3 token recognition error at: ''?''' )
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testFirstRuleWins [
+
+	self assert: (self lex: 'if' with: 'lexer grammar L; ID : [a-z]+ ; IF : ''if'' ;') equals: 'ID:if'
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testGreedyLoop [
+
+	self assert: (self lex: '<a><b>' with: 'lexer grammar L; T : ''<'' .* ''>'' ;') equals: 'T:<a><b>'
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testLongestMatch [
+
+	self
+		assert: (self lex: 'iffy if' with: 'lexer grammar L; IF : ''if'' ; ID : [a-z]+ ; WS : '' '' -> skip ;')
+		equals: 'ID:iffy ''if'':if'
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testModeWithoutReturn [
+
+	self
+		assert: (self lex: 'aba' with: 'lexer grammar L; A : ''a'' ; B : ''b'' -> mode(M) ; mode M; C : [a] ;')
+		equals: '''a'':a ''b'':b C:a'
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testModes [
+
+	self
+		assert: (self
+				 lex: 'a"a"a'
+				 with: 'lexer grammar L; A : [a] ; OPEN : ''"'' -> pushMode(Q) ; mode Q; CHAR : [a] ; CLOSE : ''"'' -> popMode, type(OPEN) ;')
+		equals: 'A:a OPEN:" CHAR:a OPEN:" A:a'
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testMore [
+
+	self
+		assert: (self
+				 lex: '"ab"'
+				 with: 'lexer grammar L; OPEN : ''"'' -> more, mode(S) ; mode S; TEXT : ''"'' -> mode(DEFAULT_MODE) ; CHAR : . -> more ;')
+		equals: 'TEXT:"ab"'
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testNonGreedyLoop [
+
+	self assert: (self lex: '<a><b>' with: 'lexer grammar L; T : ''<'' .*? ''>'' ;') equals: 'T:<a> T:<b>'
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testNonGreedyOption [
+
+	self assert: (self lex: 'ab' with: 'lexer grammar L; A : ''a'' ''b''?? ; B : ''b'' ;') equals: 'A:a ''b'':b'
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testPlaces [
+
+	| grammar tokens |
+	grammar := AntlrGrammar fromString: 'lexer grammar L; A : [a]+ ; NL : [\r\n]+ ;'.
+	tokens := grammar tokensOf: ('aa{1}{2}a' format: {
+				           String crlf.
+				           String lf }).
+	self assert: (tokens collect: [ :each | each line -> each column ]) equals: {
+			(1 -> 0).
+			(1 -> 2).
+			(3 -> 0).
+			(3 -> 1) }.
+	self assert: (tokens collect: [ :each | each start -> each stop ]) equals: {
+			(1 -> 2).
+			(3 -> 5).
+			(6 -> 6).
+			(7 -> 6) }
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testPopModeWithoutPushMode [
+
+	| grammar |
+	grammar := AntlrGrammar fromString: 'lexer grammar L; A : [a] -> popMode ;'.
+	self should: [ grammar tokensOf: 'a' ] raise: AntlrRunError
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testStatesAreKept [
+	"What one text taught is there for the next one."
+
+	| grammar count |
+	grammar := AntlrGrammar fromString: 'lexer grammar L; IF : ''if'' ; ID : [a-z]+ ;'.
+	grammar tokensOf: 'iffy'.
+	count := grammar lexerAutomaton stateCount.
+	grammar tokensOf: 'iffy'.
+	self assert: grammar lexerAutomaton stateCount equals: count.
+	self deny: count equals: 0
+]

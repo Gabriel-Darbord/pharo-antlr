@@ -150,6 +150,7 @@ AntlrGrammarCompiler >> newCompiledGrammar [
 		  name: grammar name;
 		  sourceName: grammar sourceName;
 		  rules: grammar rules asArray;
+		  options: grammar options;
 		  namedActions: grammar namedActions;
 		  network: network;
 		  tokenTable: tokenTable;

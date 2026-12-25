@@ -103,13 +103,17 @@ AntlrProblem >> messageText: anObject [
 
 { #category : 'printing' }
 AntlrProblem >> printOn: aStream [
+	"A problem without a code is one that the ANTLR tool does not have."
 
-	aStream
-		<< (isWarning
-				 ifTrue: [ 'warning(' ]
-				 ifFalse: [ 'error(' ]);
-		print: code;
-		<< '): '.
+	aStream << (isWarning
+		 ifTrue: [ 'warning' ]
+		 ifFalse: [ 'error' ]).
+	code ifNotNil: [
+			aStream
+				<< '(';
+				print: code;
+				<< ')' ].
+	aStream << ': '.
 	line ifNotNil: [
 			sourceName ifNotNil: [ aStream << sourceName << ':' ].
 			aStream

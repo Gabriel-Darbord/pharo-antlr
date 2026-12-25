@@ -29,6 +29,12 @@ AntlrLexerCustomAction >> actionIndex: anObject [
 	actionIndex := anObject
 ]
 
+{ #category : 'testing' }
+AntlrLexerCustomAction >> dependsOnPosition [
+
+	^ true
+]
+
 { #category : 'accessing' }
 AntlrLexerCustomAction >> ruleIndex [
 
@@ -39,6 +45,12 @@ AntlrLexerCustomAction >> ruleIndex [
 AntlrLexerCustomAction >> ruleIndex: anObject [
 
 	ruleIndex := anObject
+]
+
+{ #category : 'running' }
+AntlrLexerCustomAction >> runOn: aLexer [
+
+	aLexer runAction: actionIndex
 ]
 
 { #category : 'serializing' }

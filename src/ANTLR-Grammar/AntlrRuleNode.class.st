@@ -246,7 +246,7 @@ AntlrRuleNode >> namedActions: anObject [
 
 { #category : 'numbering' }
 AntlrRuleNode >> numberActions [
-	"Number the actions of the rule, and its predicates, from 1 in the order of the source."
+	"Number the actions of the rule, its predicates, and its calls with arguments, from 1 in the order of the source."
 
 	AntlrActionNumberer new visit: self
 ]

@@ -6,7 +6,8 @@ Class {
 	#superclass : 'AntlrNodeVisitor',
 	#instVars : [
 		'actions',
-		'predicates'
+		'predicates',
+		'calls'
 	],
 	#category : 'ANTLR-Grammar-Nodes',
 	#package : 'ANTLR-Grammar',
@@ -18,7 +19,8 @@ AntlrActionNumberer >> initialize [
 
 	super initialize.
 	actions := 0.
-	predicates := 0
+	predicates := 0.
+	calls := 0
 ]
 
 { #category : 'visiting' }
@@ -33,4 +35,12 @@ AntlrActionNumberer >> visitPredicate: aPredicate [
 
 	predicates := predicates + 1.
 	aPredicate sourceIndex: predicates
+]
+
+{ #category : 'visiting' }
+AntlrActionNumberer >> visitRuleCall: aCall [
+
+	aCall arguments ifNil: [ ^ self ].
+	calls := calls + 1.
+	aCall argumentsIndex: calls
 ]

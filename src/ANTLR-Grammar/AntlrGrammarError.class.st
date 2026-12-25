@@ -24,7 +24,7 @@ AntlrGrammarError >> messageText [
 
 	^ messageText ifNil: [
 			  String streamContents: [ :stream |
-				  (problems reject: [ :each | each isWarning ]) do: [ :each | stream print: each ] separatedBy: [ stream cr ] ] ]
+				  (problems reject: [ :each | each isWarning ]) do: [ :each | stream print: each ] separatedBy: [ stream lf ] ] ]
 ]
 
 { #category : 'accessing' }

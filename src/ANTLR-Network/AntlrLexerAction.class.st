@@ -9,16 +9,34 @@ Class {
 	#tag : 'Lexer Actions'
 }
 
+{ #category : 'testing' }
+AntlrLexerAction class >> isAbstract [
+
+	^ self == AntlrLexerAction
+]
+
 { #category : 'comparing' }
 AntlrLexerAction >> = anObject [
 
 	^ self class = anObject class and: [ self values = anObject values ]
 ]
 
+{ #category : 'testing' }
+AntlrLexerAction >> dependsOnPosition [
+
+	^ false
+]
+
 { #category : 'comparing' }
 AntlrLexerAction >> hash [
 
 	^ self class hash bitXor: self values hash
+]
+
+{ #category : 'running' }
+AntlrLexerAction >> runOn: aLexer [
+
+	self subclassResponsibility
 ]
 
 { #category : 'serializing' }

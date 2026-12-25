@@ -9,6 +9,12 @@ Class {
 	#tag : 'Lexer Actions'
 }
 
+{ #category : 'running' }
+AntlrLexerSkipAction >> runOn: aLexer [
+
+	aLexer skip
+]
+
 { #category : 'serializing' }
 AntlrLexerSkipAction >> typeCode [
 

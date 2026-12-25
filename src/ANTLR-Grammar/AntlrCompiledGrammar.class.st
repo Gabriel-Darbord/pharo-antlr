@@ -11,7 +11,8 @@ Class {
 		'network',
 		'tokenTable',
 		'vocabulary',
-		'namedActions'
+		'namedActions',
+		'options'
 	],
 	#category : 'ANTLR-Grammar-Compiling',
 	#package : 'ANTLR-Grammar',
@@ -59,6 +60,18 @@ AntlrCompiledGrammar >> network [
 AntlrCompiledGrammar >> network: anObject [
 
 	network := anObject
+]
+
+{ #category : 'accessing' }
+AntlrCompiledGrammar >> options [
+
+	^ options
+]
+
+{ #category : 'accessing' }
+AntlrCompiledGrammar >> options: anObject [
+
+	options := anObject
 ]
 
 { #category : 'accessing' }

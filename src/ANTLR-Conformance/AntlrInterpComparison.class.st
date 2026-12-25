@@ -101,10 +101,10 @@ AntlrInterpComparison >> load: aGrammarFile with: aLoader [
 	compiled := [ aLoader load: (aLoader library sourceOf: aGrammarFile) ]
 		            on: AntlrGrammarError
 		            do: [ :error | ^ #(  ) ].
-	^ compiled lexer ifNil: [ { compiled } ] ifNotNil: [ :lexer |
-			  {
-				  compiled.
-				  lexer } ]
+	(compiled lexer isNil or: [ compiled lexer sourceName ~= compiled sourceName ]) ifTrue: [ ^ { compiled } ].
+	^ {
+		  compiled.
+		  compiled lexer }
 ]
 
 { #category : 'comparing' }

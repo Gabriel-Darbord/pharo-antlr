@@ -9,6 +9,12 @@ Class {
 	#tag : 'Lexer Actions'
 }
 
+{ #category : 'running' }
+AntlrLexerTypeAction >> runOn: aLexer [
+
+	aLexer type: value
+]
+
 { #category : 'serializing' }
 AntlrLexerTypeAction >> typeCode [
 

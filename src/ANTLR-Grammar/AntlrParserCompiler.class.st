@@ -87,7 +87,7 @@ AntlrParserCompiler >> newBuilder [
 AntlrParserCompiler >> newCompiledGrammar [
 
 	^ super newCompiledGrammar
-		  lexer: lexer;
+		  lexer: (lexer ifNil: [ loader lexerNamed: (grammar optionNamed: 'tokenVocab') ]);
 		  decisionLooks: decisionLooks;
 		  yourself
 ]

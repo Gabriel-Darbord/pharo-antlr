@@ -59,6 +59,15 @@ AntlrGrammarLoader >> initialize [
 	pending := OrderedCollection new
 ]
 
+{ #category : 'compiling' }
+AntlrGrammarLoader >> lexerNamed: aName [
+	"Answer the lexer that a parser grammar took its tokens from, or nil."
+
+	| grammar |
+	grammar := compiled at: aName ifAbsent: [ ^ nil ].
+	^ grammar network isLexer ifTrue: [ grammar ]
+]
+
 { #category : 'accessing' }
 AntlrGrammarLoader >> library [
 

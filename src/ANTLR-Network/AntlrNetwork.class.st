@@ -44,12 +44,6 @@ AntlrNetwork >> decisions [
 	^ decisions
 ]
 
-{ #category : 'accessing' }
-AntlrNetwork >> decisions: anObject [
-
-	decisions := anObject
-]
-
 { #category : 'initialization' }
 AntlrNetwork >> initialize [
 
@@ -81,12 +75,6 @@ AntlrNetwork >> lexerActions [
 ]
 
 { #category : 'accessing' }
-AntlrNetwork >> lexerActions: anObject [
-
-	lexerActions := anObject
-]
-
-{ #category : 'accessing' }
 AntlrNetwork >> maxTokenType [
 
 	^ maxTokenType
@@ -102,12 +90,6 @@ AntlrNetwork >> maxTokenType: anObject [
 AntlrNetwork >> modeStarts [
 
 	^ modeStarts
-]
-
-{ #category : 'accessing' }
-AntlrNetwork >> modeStarts: anObject [
-
-	modeStarts := anObject
 ]
 
 { #category : 'printing' }
@@ -184,10 +166,4 @@ AntlrNetwork >> stateAt: aNumber [
 AntlrNetwork >> states [
 
 	^ states
-]
-
-{ #category : 'accessing' }
-AntlrNetwork >> states: anObject [
-
-	states := anObject
 ]

@@ -140,6 +140,17 @@ AntlrEmbeddedCode >> lexerClass: aClass [
 	lexerClass := aClass
 ]
 
+{ #category : 'giving code' }
+AntlrEmbeddedCode >> message: anIndex of: aRuleName do: aBlock [
+	"aBlock answers the message for a predicate that is false. It stands for the code in its option fail."
+
+	self
+		put: aBlock
+		as: #fail
+		number: anIndex
+		of: aRuleName
+]
+
 { #category : 'blocks' }
 AntlrEmbeddedCode >> parserClass [
 

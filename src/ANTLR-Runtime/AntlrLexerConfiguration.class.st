@@ -83,12 +83,6 @@ AntlrLexerConfiguration >> isAfterNonGreedy [
 	^ isAfterNonGreedy
 ]
 
-{ #category : 'accessing' }
-AntlrLexerConfiguration >> isAfterNonGreedy: anObject [
-
-	isAfterNonGreedy := anObject
-]
-
 { #category : 'copying' }
 AntlrLexerConfiguration >> moveTo: aState [
 	"Answer me at another place."

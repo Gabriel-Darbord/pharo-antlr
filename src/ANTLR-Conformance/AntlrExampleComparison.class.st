@@ -30,30 +30,18 @@ AntlrExampleComparison >> compare: aPath of: aFolder with: aGrammar [
 	expected := aFolder expectedFor: aPath.
 	expected failure ifNotNil: [ ^ counts add: #failedInJava ].
 	[
-		| lexer tokens lines errors index |
-		lexer := aGrammar lexerOn: (aFolder exampleNamed: aPath).
-		tokens := lexer tokens.
-		lines := (tokens first: (expected tokens size min: tokens size)) collect: [ :each | AntlrExampleResult lineOf: each ].
-		errors := lexer errors collect: [ :each | AntlrExampleResult lineOfError: each ].
-		lines asArray = expected tokens asArray ifFalse: [
-				index := (1 to: lines size) detect: [ :each | (lines at: each) ~= (expected tokens at: each) ] ifNone: [ 0 ].
-				counts add: #tokens.
-				^ self
-					  report: 'tokens'
-					  for: aFolder
-					  example: aPath
-					  details: (index = 0
-							   ifTrue: [ 'fewer' ]
-							   ifFalse: [ String streamContents: [ :stream | stream << (lines at: index) << ' / ' << (expected tokens at: index) ] ]) ].
-		errors asArray = (expected errors select: [ :each | each includesSubstring: 'token recognition error' ]) asArray ifFalse: [
-				counts add: #errors.
-				^ self
-					  report: 'errors'
-					  for: aFolder
-					  example: aPath
-					  details:
-					  (String streamContents: [ :stream | stream << errors size printString << ' / ' << expected errors size printString ]) ].
-		counts add: #same ]
+		[
+			self
+				compare: expected
+				with: (self parse: aPath of: aFolder with: aGrammar)
+				for: aFolder
+				example: aPath ] valueWithin: timeLimit onTimeout: [
+				counts add: #tooSlow.
+				self
+					report: 'tooSlow'
+					for: aFolder
+					example: aPath
+					details: timeLimit ] ]
 		on: Error
 		do: [ :error |
 				counts add: #crash.
@@ -63,6 +51,18 @@ AntlrExampleComparison >> compare: aPath of: aFolder with: aGrammar [
 					example: aPath
 					details: (String streamContents: [ :stream |
 							 stream << error class name << ' ' << error messageText asString << ' ' << error signalerContext printString ]) ]
+]
+
+{ #category : 'comparing' }
+AntlrExampleComparison >> compare: expected with: aResult for: aFolder example: aPath [
+
+	(expected differenceTo: aResult) ifNil: [ counts add: #same ] ifNotNil: [ :difference |
+			counts add: difference first asSymbol.
+			self
+				report: difference first
+				for: aFolder
+				example: aPath
+				details: ('expected {1} but got {2}' format: difference allButFirst) ]
 ]
 
 { #category : 'comparing' }
@@ -114,6 +114,16 @@ AntlrExampleComparison >> initialize [
 	part := 0.
 	parts := 1.
 	timeLimit := 120 seconds
+]
+
+{ #category : 'comparing' }
+AntlrExampleComparison >> parse: aPath of: aFolder with: aGrammar [
+
+	| parser |
+	parser := aGrammar parserOn: (aFolder exampleNamed: aPath).
+	^ AntlrExampleResult new
+		  parser: parser tree: (parser parse: aFolder start);
+		  yourself
 ]
 
 { #category : 'comparing' }

@@ -131,21 +131,9 @@ AntlrLexerReach >> isAtEnd [
 ]
 
 { #category : 'accessing' }
-AntlrLexerReach >> isAtEnd: anObject [
-
-	isAtEnd := anObject
-]
-
-{ #category : 'accessing' }
 AntlrLexerReach >> isSpeculative [
 
 	^ isSpeculative
-]
-
-{ #category : 'accessing' }
-AntlrLexerReach >> isSpeculative: anObject [
-
-	isSpeculative := anObject
 ]
 
 { #category : 'accessing' }
@@ -155,21 +143,9 @@ AntlrLexerReach >> isUncertain [
 ]
 
 { #category : 'accessing' }
-AntlrLexerReach >> isUncertain: anObject [
-
-	isUncertain := anObject
-]
-
-{ #category : 'accessing' }
 AntlrLexerReach >> known [
 
 	^ known
-]
-
-{ #category : 'accessing' }
-AntlrLexerReach >> known: anObject [
-
-	known := anObject
 ]
 
 { #category : 'private' }
@@ -212,10 +188,4 @@ AntlrLexerReach >> network: anObject [
 AntlrLexerReach >> reached [
 
 	^ reached
-]
-
-{ #category : 'accessing' }
-AntlrLexerReach >> reached: anObject [
-
-	reached := anObject
 ]

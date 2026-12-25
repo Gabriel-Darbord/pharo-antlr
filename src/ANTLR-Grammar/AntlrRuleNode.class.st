@@ -84,12 +84,6 @@ AntlrRuleNode >> exceptionHandlers [
 ]
 
 { #category : 'accessing' }
-AntlrRuleNode >> exceptionHandlers: anObject [
-
-	exceptionHandlers := anObject
-]
-
-{ #category : 'accessing' }
 AntlrRuleNode >> finallyAction [
 
 	^ finallyAction

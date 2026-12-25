@@ -31,33 +31,15 @@ AntlrExampleFolder >> examples [
 ]
 
 { #category : 'accessing' }
-AntlrExampleFolder >> examples: anObject [
-
-	examples := anObject
-]
-
-{ #category : 'accessing' }
 AntlrExampleFolder >> exclusion [
 
 	^ exclusion
 ]
 
 { #category : 'accessing' }
-AntlrExampleFolder >> exclusion: anObject [
-
-	exclusion := anObject
-]
-
-{ #category : 'accessing' }
 AntlrExampleFolder >> expected [
 
 	^ expected
-]
-
-{ #category : 'accessing' }
-AntlrExampleFolder >> expected: anObject [
-
-	expected := anObject
 ]
 
 { #category : 'reading' }
@@ -70,12 +52,6 @@ AntlrExampleFolder >> expectedFor: aPath [
 AntlrExampleFolder >> folder [
 
 	^ folder
-]
-
-{ #category : 'accessing' }
-AntlrExampleFolder >> folder: anObject [
-
-	folder := anObject
 ]
 
 { #category : 'reading' }
@@ -92,12 +68,6 @@ AntlrExampleFolder >> folder: aFolder expected: anotherFolder [
 AntlrExampleFolder >> grammarFiles [
 
 	^ grammarFiles
-]
-
-{ #category : 'accessing' }
-AntlrExampleFolder >> grammarFiles: anObject [
-
-	grammarFiles := anObject
 ]
 
 { #category : 'reading' }

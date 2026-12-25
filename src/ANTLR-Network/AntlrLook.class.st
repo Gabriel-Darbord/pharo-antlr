@@ -67,9 +67,3 @@ AntlrLook >> tokens [
 
 	^ tokens
 ]
-
-{ #category : 'accessing' }
-AntlrLook >> tokens: anObject [
-
-	tokens := anObject
-]

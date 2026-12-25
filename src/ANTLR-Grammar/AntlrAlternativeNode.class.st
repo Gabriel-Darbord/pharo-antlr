@@ -34,12 +34,6 @@ AntlrAlternativeNode >> commands [
 ]
 
 { #category : 'accessing' }
-AntlrAlternativeNode >> commands: anObject [
-
-	commands := anObject
-]
-
-{ #category : 'accessing' }
 AntlrAlternativeNode >> elements [
 
 	^ elements

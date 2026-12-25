@@ -10,7 +10,9 @@ Class {
 		'rule',
 		'predicates',
 		'actions',
-		'arguments'
+		'arguments',
+		'messages',
+		'ruleBlocks'
 	],
 	#category : 'ANTLR-Runtime-Embedded Code',
 	#package : 'ANTLR-Runtime',
@@ -58,6 +60,21 @@ AntlrCodeBinder >> arguments: anObject [
 AntlrCodeBinder >> bind: aCompiledGrammar [
 
 	aCompiledGrammar rules do: [ :each | self visit: each ]
+]
+
+{ #category : 'binding' }
+AntlrCodeBinder >> bind: aKind from: anAction [
+
+	ruleBlocks at: aKind -> rule name put: (self actionAs: aKind number: nil for: anAction)
+]
+
+{ #category : 'binding' }
+AntlrCodeBinder >> bindRuleBlocks [
+	"ANTLR knows two actions with a name in a rule. The code of all catch clauses is one block."
+
+	rule namedActions keysAndValuesDo: [ :name :action | self bind: name asSymbol from: action ].
+	rule exceptionHandlers ifNotEmpty: [ :handlers | self bind: #catch from: handlers first ].
+	rule finallyAction ifNotNil: [ :action | self bind: #finally from: action ]
 ]
 
 { #category : 'visiting' }
@@ -108,7 +125,9 @@ AntlrCodeBinder >> initialize [
 	super initialize.
 	predicates := Dictionary new.
 	actions := Dictionary new.
-	arguments := IdentityDictionary new
+	arguments := IdentityDictionary new.
+	messages := Dictionary new.
+	ruleBlocks := Dictionary new
 ]
 
 { #category : 'accessing' }
@@ -121,6 +140,13 @@ AntlrCodeBinder >> log [
 AntlrCodeBinder >> log: anObject [
 
 	log := anObject
+]
+
+{ #category : 'accessing' }
+AntlrCodeBinder >> messageOf: aPredicate [
+	"Answer the text to report when the predicate is false, a block that answers it, or nil."
+
+	^ messages at: aPredicate index ifAbsent: [ aPredicate failMessage ]
 ]
 
 { #category : 'visiting' }
@@ -159,6 +185,13 @@ AntlrCodeBinder >> rule: anObject [
 	rule := anObject
 ]
 
+{ #category : 'accessing' }
+AntlrCodeBinder >> ruleBlockAs: aKind of: aRule [
+	"Answer the block for the code that a rule has one of at most, or nil."
+
+	^ ruleBlocks at: aKind -> aRule name ifAbsent: [ nil ]
+]
+
 { #category : 'visiting' }
 AntlrCodeBinder >> visitAction: anAction [
 	"The empty action that a left-recursive rule gets has no number. The actions of a fragment never run."
@@ -174,13 +207,20 @@ AntlrCodeBinder >> visitPredicate: aPredicate [
 			 blockAs: #predicate
 			 number: aPredicate sourceIndex
 			 at: aPredicate token
-			 text: aPredicate text)
+			 text: aPredicate text).
+	aPredicate failCode ifNotNil: [ :token |
+			messages at: aPredicate index put: (self
+					 blockAs: #fail
+					 number: aPredicate sourceIndex
+					 at: token
+					 text: token text) ]
 ]
 
 { #category : 'visiting' }
 AntlrCodeBinder >> visitRule: aRule [
 
 	rule := aRule.
+	self bindRuleBlocks.
 	super visitRule: aRule
 ]
 

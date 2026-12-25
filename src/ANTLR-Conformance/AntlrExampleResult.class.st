@@ -55,6 +55,42 @@ AntlrExampleResult >> countIn: aLine [
 	^ (aLine copyAfter: $:) trimBoth asInteger
 ]
 
+{ #category : 'comparing' }
+AntlrExampleResult >> differenceIn: aString between: lines and: otherLines [
+
+	| index |
+	index := (1 to: (lines size min: otherLines size))
+		         detect: [ :each | (lines at: each) ~= (otherLines at: each) ]
+		         ifNone: [ (lines size min: otherLines size) + 1 ].
+	^ {
+		  aString.
+		  (lines at: index ifAbsent: [ 'nothing' ]).
+		  (otherLines at: index ifAbsent: [ 'nothing' ]) }
+]
+
+{ #category : 'comparing' }
+AntlrExampleResult >> differenceInTree: aString [
+
+	| index |
+	index := (1 to: (tree size min: aString size))
+		         detect: [ :each | (tree at: each) ~= (aString at: each) ]
+		         ifNone: [ (tree size min: aString size) + 1 ].
+	^ {
+		  'tree'.
+		  (self pieceOf: tree at: index).
+		  (self pieceOf: aString at: index) }
+]
+
+{ #category : 'comparing' }
+AntlrExampleResult >> differenceTo: anotherResult [
+	"Answer what differs first with the two values, or nil. I am the result that is expected."
+
+	tokens = anotherResult tokens ifFalse: [ ^ self differenceIn: 'tokens' between: tokens and: anotherResult tokens ].
+	errors = anotherResult errors ifFalse: [ ^ self differenceIn: 'errors' between: errors and: anotherResult errors ].
+	tree = anotherResult tree ifFalse: [ ^ self differenceInTree: anotherResult tree ].
+	^ nil
+]
+
 { #category : 'accessing' }
 AntlrExampleResult >> errors [
 
@@ -74,21 +110,23 @@ AntlrExampleResult >> failure [
 ]
 
 { #category : 'accessing' }
-AntlrExampleResult >> failure: anObject [
-
-	failure := anObject
-]
-
-{ #category : 'accessing' }
 AntlrExampleResult >> milliseconds [
 
 	^ milliseconds
 ]
 
-{ #category : 'accessing' }
-AntlrExampleResult >> milliseconds: anObject [
+{ #category : 'initialization' }
+AntlrExampleResult >> parser: aParser tree: aTree [
 
-	milliseconds := anObject
+	errors := aParser errors collect: [ :each | self class lineOfError: each ] as: Array.
+	tokens := aParser tokens all collect: [ :each | self class lineOf: each ] as: Array.
+	tree := aTree asTreeString
+]
+
+{ #category : 'comparing' }
+AntlrExampleResult >> pieceOf: aString at: anIndex [
+
+	^ aString copyFrom: (anIndex - 60 max: 1) to: (anIndex + 60 min: aString size)
 ]
 
 { #category : 'reading' }
@@ -98,8 +136,8 @@ AntlrExampleResult >> readLines: lines [
 	(lines first beginsWith: 'time: ') ifFalse: [ ^ failure := lines first ].
 	milliseconds := (lines first allButFirst: 6) asInteger.
 	place := 2 + (self countIn: (lines at: 2)).
-	errors := lines copyFrom: 3 to: place.
-	tokens := lines copyFrom: place + 2 to: place + 1 + (self countIn: (lines at: place + 1)).
+	errors := (lines copyFrom: 3 to: place) asArray.
+	tokens := (lines copyFrom: place + 2 to: place + 1 + (self countIn: (lines at: place + 1))) asArray.
 	tree := lines at: place + 3 + tokens size ifAbsent: [ '' ]
 ]
 
@@ -107,12 +145,6 @@ AntlrExampleResult >> readLines: lines [
 AntlrExampleResult >> tokens [
 
 	^ tokens
-]
-
-{ #category : 'accessing' }
-AntlrExampleResult >> tokens: anObject [
-
-	tokens := anObject
 ]
 
 { #category : 'accessing' }

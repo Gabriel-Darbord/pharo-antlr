@@ -47,12 +47,6 @@ AntlrState >> epsilonOnly [
 ]
 
 { #category : 'accessing' }
-AntlrState >> epsilonOnly: anObject [
-
-	epsilonOnly := anObject
-]
-
-{ #category : 'accessing' }
 AntlrState >> firstTransition [
 
 	^ transitions first
@@ -107,6 +101,13 @@ AntlrState >> isLoopEnd [
 
 { #category : 'testing' }
 AntlrState >> isPrecedenceDecision [
+
+	^ false
+]
+
+{ #category : 'testing' }
+AntlrState >> isRule [
+	"A transition into a rule answers true."
 
 	^ false
 ]

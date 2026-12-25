@@ -14,7 +14,10 @@ Class {
 		'lexerAutomaton',
 		'code',
 		'warnings',
-		'lexerClass'
+		'lexerClass',
+		'rules',
+		'parserAutomaton',
+		'parserClass'
 	],
 	#category : 'ANTLR-Runtime-Grammars',
 	#package : 'ANTLR-Runtime',
@@ -72,15 +75,45 @@ AntlrGrammar class >> load: aSource with: aLoader code: aBlock [
 ]
 
 { #category : 'accessing' }
+AntlrGrammar >> code [
+
+	^ code
+]
+
+{ #category : 'accessing' }
+AntlrGrammar >> code: anObject [
+
+	code := anObject
+]
+
+{ #category : 'accessing' }
 AntlrGrammar >> lexer [
 
 	^ lexer
 ]
 
 { #category : 'accessing' }
+AntlrGrammar >> lexer: anObject [
+
+	lexer := anObject
+]
+
+{ #category : 'accessing' }
 AntlrGrammar >> lexerAutomaton [
 
 	^ lexerAutomaton
+]
+
+{ #category : 'accessing' }
+AntlrGrammar >> lexerClass [
+
+	^ lexerClass
+]
+
+{ #category : 'accessing' }
+AntlrGrammar >> lexerClass: anObject [
+
+	lexerClass := anObject
 ]
 
 { #category : 'initialization' }
@@ -92,10 +125,62 @@ AntlrGrammar >> lexerOn: aString [
 		  yourself
 ]
 
+{ #category : 'parsing' }
+AntlrGrammar >> parse: aString [
+	"Answer the tree of aString for the first rule of the grammar. Signal an AntlrParseError if there are errors."
+
+	^ self parse: aString from: rules first name
+]
+
+{ #category : 'parsing' }
+AntlrGrammar >> parse: aString from: aRuleName [
+	"Answer the tree of aString for the rule. Signal an AntlrParseError if there are errors. Resume it to get the tree anyway."
+
+	| run tree |
+	run := self parserOn: aString.
+	tree := run parse: aRuleName.
+	^ run errors ifEmpty: [ tree ] ifNotEmpty: [ :errors |
+			  AntlrParseError new
+				  errors: errors;
+				  tree: tree;
+				  signal ]
+]
+
 { #category : 'accessing' }
 AntlrGrammar >> parser [
 
 	^ parser
+]
+
+{ #category : 'accessing' }
+AntlrGrammar >> parser: anObject [
+
+	parser := anObject
+]
+
+{ #category : 'accessing' }
+AntlrGrammar >> parserAutomaton [
+
+	^ parserAutomaton
+]
+
+{ #category : 'accessing' }
+AntlrGrammar >> parserClass [
+
+	^ parserClass
+]
+
+{ #category : 'parsing' }
+AntlrGrammar >> parserOn: aString [
+	"Answer a parser that reads aString. Use it instead of parse: to get the tree of a text with errors, to add listeners, or to change how the parser works."
+
+	parser ifNil: [ AntlrRunError signal: 'a lexer grammar cannot parse' ].
+	^ parserClass new
+		  automaton: parserAutomaton;
+		  rules: rules;
+		  vocabulary: parser vocabulary;
+		  lexer: (self lexerOn: aString);
+		  yourself
 ]
 
 { #category : 'initialization' }
@@ -139,7 +224,35 @@ AntlrGrammar >> prepareLexer: aCompiledLexer log: aLog [
 { #category : 'initialization' }
 AntlrGrammar >> prepareParser: aCompiledParser log: aLog [
 
-	parser := aCompiledParser
+	| binder |
+	parser := aCompiledParser.
+	binder := AntlrCodeBinder new
+		          code: code;
+		          log: aLog;
+		          yourself.
+	parserClass := binder classFor: parser given: code parserClass default: AntlrParser.
+	binder bind: parser.
+	parserAutomaton := AntlrParserAutomaton new
+		                   network: parser network;
+		                   predicates: binder predicates;
+		                   actions: binder actions;
+		                   yourself.
+	rules := AntlrStepBuilder new
+		         compiled: parser;
+		         code: binder;
+		         build
+]
+
+{ #category : 'accessing' }
+AntlrGrammar >> rules [
+
+	^ rules
+]
+
+{ #category : 'accessing' }
+AntlrGrammar >> rules: anObject [
+
+	rules := anObject
 ]
 
 { #category : 'initialization' }

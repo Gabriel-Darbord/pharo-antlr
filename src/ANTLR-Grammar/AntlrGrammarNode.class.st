@@ -92,12 +92,6 @@ AntlrGrammarNode >> imports [
 	^ imports
 ]
 
-{ #category : 'accessing' }
-AntlrGrammarNode >> imports: anObject [
-
-	imports := anObject
-]
-
 { #category : 'testing' }
 AntlrGrammarNode >> includesRuleNamed: aString [
 
@@ -165,12 +159,6 @@ AntlrGrammarNode >> modeTokens [
 	"Answer the token that names each mode, by the name."
 
 	^ modeTokens
-]
-
-{ #category : 'accessing' }
-AntlrGrammarNode >> modeTokens: anObject [
-
-	modeTokens := anObject
 ]
 
 { #category : 'accessing' }
@@ -260,10 +248,4 @@ AntlrGrammarNode >> sourceName: anObject [
 AntlrGrammarNode >> tokenNames [
 
 	^ tokenNames
-]
-
-{ #category : 'accessing' }
-AntlrGrammarNode >> tokenNames: anObject [
-
-	tokenNames := anObject
 ]

@@ -17,7 +17,8 @@ Class {
 	#instVars : [
 		'parents',
 		'returnStates',
-		'children'
+		'children',
+		'number'
 	],
 	#category : 'ANTLR-Runtime-Lexing',
 	#package : 'ANTLR-Runtime',
@@ -40,16 +41,40 @@ AntlrStack class >> root [
 		  yourself
 ]
 
+{ #category : 'instance creation' }
+AntlrStack class >> unknown [
+	"Answer a new stack of which nothing is known."
+
+	^ self new
+		  parents: #(  );
+		  returnStates: { self unknownReturnState };
+		  yourself
+]
+
+{ #category : 'accessing' }
+AntlrStack class >> unknownReturnState [
+
+	^ 16r7FFFFFFE
+]
+
+{ #category : 'comparing' }
+AntlrStack >> = anObject [
+	"The parents are compared by identity, because equal stacks are the same object once they were made. This is only for making them."
+
+	| others |
+	self == anObject ifTrue: [ ^ true ].
+	self class = anObject class ifFalse: [ ^ false ].
+	returnStates = anObject returnStates ifFalse: [ ^ false ].
+	others := anObject parents.
+	parents size = others size ifFalse: [ ^ false ].
+	parents with: others do: [ :each :other | each == other ifFalse: [ ^ false ] ].
+	^ true
+]
+
 { #category : 'accessing' }
 AntlrStack >> children [
 
 	^ children
-]
-
-{ #category : 'accessing' }
-AntlrStack >> children: anObject [
-
-	children := anObject
 ]
 
 { #category : 'testing' }
@@ -60,9 +85,43 @@ AntlrStack >> hasRoot [
 ]
 
 { #category : 'testing' }
+AntlrStack >> hasUnknown [
+	"Answer whether one of my paths ends where nobody looked yet."
+
+	^ returnStates last = self class unknownReturnState
+]
+
+{ #category : 'comparing' }
+AntlrStack >> hash [
+
+	| hash |
+	hash := returnStates inject: returnStates size into: [ :sum :each | (sum bitAnd: 16rFFFFFFFFFF) * 31 + each ].
+	^ parents inject: hash into: [ :sum :each | (sum bitAnd: 16rFFFFFFFFFF) * 31 + each identityHash ]
+]
+
+{ #category : 'testing' }
 AntlrStack >> isRoot [
 
 	^ parents isEmpty
+]
+
+{ #category : 'accessing' }
+AntlrStack >> number [
+
+	^ number
+]
+
+{ #category : 'accessing' }
+AntlrStack >> number: anInteger [
+
+	number := anInteger
+]
+
+{ #category : 'accessing' }
+AntlrStack >> parentAt: anIndex [
+	"Answer nil for the root, which nothing is below."
+
+	^ parents at: anIndex ifAbsent: [ nil ]
 ]
 
 { #category : 'accessing' }
@@ -80,22 +139,29 @@ AntlrStack >> parents: anObject [
 { #category : 'printing' }
 AntlrStack >> printOn: aStream [
 
-	self isRoot ifTrue: [ ^ aStream << '$' ].
+	self isRoot ifTrue: [
+			^ aStream << (self hasUnknown
+				   ifTrue: [ '?' ]
+				   ifFalse: [ '$' ]) ].
 	self size = 1 ifTrue: [
 			^ aStream
 				  print: self topReturnState;
 				  space;
 				  print: parents first ].
 	aStream << '['.
-	1 to: self size do: [ :index |
-			index > 1 ifTrue: [ aStream << ', ' ].
-			(returnStates at: index) = self class emptyReturnState
-				ifTrue: [ aStream << '$' ]
-				ifFalse: [
-						aStream
-							print: (returnStates at: index);
-							space;
-							print: (parents at: index) ] ].
+	(1 to: self size)
+		do: [ :index |
+				(parents at: index)
+					ifNil: [
+							aStream << (self hasUnknown
+								 ifTrue: [ '?' ]
+								 ifFalse: [ '$' ]) ]
+					ifNotNil: [ :parent |
+							aStream
+								print: (returnStates at: index);
+								space;
+								print: parent ] ]
+		separatedBy: [ aStream << ', ' ].
 	aStream << ']'
 ]
 
@@ -108,6 +174,15 @@ AntlrStack >> pushReturnTo: aStateNumber [
 				  parents: { self };
 				  returnStates: { aStateNumber };
 				  yourself ]
+]
+
+{ #category : 'accessing' }
+AntlrStack >> returnStateAt: anIndex [
+	"Answer a number above all others when I have not so many tops."
+
+	^ anIndex <= returnStates size
+		  ifTrue: [ returnStates at: anIndex ]
+		  ifFalse: [ SmallInteger maxVal ]
 ]
 
 { #category : 'accessing' }

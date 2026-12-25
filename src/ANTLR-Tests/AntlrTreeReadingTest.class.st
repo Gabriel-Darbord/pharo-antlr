@@ -12,7 +12,7 @@ Class {
 	#tag : 'Runtime'
 }
 
-{ #category : 'tests' }
+{ #category : 'running' }
 AntlrTreeReadingTest >> setUp [
 
 	super setUp.

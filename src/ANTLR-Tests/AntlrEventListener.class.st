@@ -39,7 +39,7 @@ AntlrEventListener >> exitSum: aNode [
 	events add: 'sum ends at ' , aNode stop text
 ]
 
-{ #category : 'events' }
+{ #category : 'initialization' }
 AntlrEventListener >> initialize [
 
 	super initialize.

@@ -90,10 +90,12 @@ AntlrLexerNetworkBuilder >> setOf: anElement [
 
 { #category : 'private' }
 AntlrLexerNetworkBuilder >> transitionTo: aState forRange: aRange [
+	"As in ANTLR, both cases stand in place of the range. A titlecase letter is in neither."
 
 	| set |
-	set := AntlrIntervalSet from: aRange from to: aRange to.
-	(isCaseInsensitive not or: [ aRange isMatchedInOneCase ]) ifTrue: [ ^ AntlrTransition to: aState matching: set ].
+	(isCaseInsensitive not or: [ aRange isMatchedInOneCase ]) ifTrue: [
+		^ AntlrTransition to: aState matching: (AntlrIntervalSet from: aRange from to: aRange to) ].
+	set := AntlrIntervalSet new.
 	aRange inBothCases do: [ :each | set addFrom: each from to: each to ].
 	^ (AntlrSetTransition to: aState) set: set
 ]

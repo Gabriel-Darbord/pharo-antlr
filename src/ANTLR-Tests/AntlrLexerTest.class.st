@@ -31,6 +31,22 @@ AntlrLexerTest >> testCaseInsensitive [
 ]
 
 { #category : 'tests' }
+AntlrLexerTest >> testCaseInsensitiveTitlecase [
+	"The titlecase letter of a literal stands for its lowercase and its uppercase letter, but not for itself."
+
+	| upper title lower lexer |
+	upper := 16r1C4 asCharacter asString.
+	title := 16r1C5 asCharacter asString.
+	lower := 16r1C6 asCharacter asString.
+	lexer := (AntlrGrammar fromString: ('lexer grammar L; options \{ caseInsensitive = true; \} T : ''{1}'' ;' format: { title }))
+		         lexerOn: title , upper , lower.
+	self assert: (lexer tokens allButLast collect: [ :each | each text ] as: Array) equals: {
+			upper.
+			lower }.
+	self assert: lexer errors size equals: 1
+]
+
+{ #category : 'tests' }
 AntlrLexerTest >> testChannel [
 
 	| grammar tokens |

@@ -197,6 +197,19 @@ A : [a] ;')
 ]
 
 { #category : 'tests' }
+AntlrGrammarErrorTest >> testLineEnds [
+	"A place is the same whatever ends the lines."
+
+	{
+		String lf.
+		String cr.
+		String crlf } do: [ :lineEnd |
+			self
+				assert: (self problemsOf: (lineEnd join: #( 'grammar Ends;' 'a : A ;' 'A : [a] ;' '  b : c ;' )))
+				equals: 'error(56): Ends.g4:4:6: there is no rule c' ]
+]
+
+{ #category : 'tests' }
 AntlrGrammarErrorTest >> testLiteralInParser [
 
 	self

@@ -1,7 +1,7 @@
 "
 I am an error or a warning about a grammar, with its place.
 
-	aProblem printString ""error(56): Expr.g4:3:12: rule foo is not defined""
+	aProblem printString ""error(56): Expr.g4:3:12: there is no rule foo""
 
 Internal representation
 	code: the number the ANTLR tool gives to the same problem

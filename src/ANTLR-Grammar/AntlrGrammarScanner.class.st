@@ -83,13 +83,16 @@ AntlrGrammarScanner >> addToken: aSymbol text: aString [
 
 { #category : 'private' }
 AntlrGrammarScanner >> advance [
+	"A carriage return ends a line too when no line feed follows, because Pharo writes the lines of a text that way."
 
-	(text at: position) = Character lf
+	| char |
+	char := text at: position.
+	position := position + 1.
+	(char = Character lf or: [ char = Character cr and: [ (self isAt: Character lf) not ] ])
 		ifTrue: [
 				line := line + 1.
 				column := 0 ]
-		ifFalse: [ column := column + 1 ].
-	position := position + 1
+		ifFalse: [ column := column + 1 ]
 ]
 
 { #category : 'skipping' }

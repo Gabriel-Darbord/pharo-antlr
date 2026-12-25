@@ -41,9 +41,9 @@ Class {
 
 { #category : 'accessing' }
 AntlrParserAutomaton class >> maxFullContexts [
-	"Answer how many decisions in their full context are worth their memory."
+	"Answer how many decisions in their full context are kept. For the largest grammars one of them takes up to 200 kilobytes, so this stays below a gigabyte."
 
-	^ 20000
+	^ 4000
 ]
 
 { #category : 'accessing' }

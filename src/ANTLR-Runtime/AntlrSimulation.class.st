@@ -10,8 +10,13 @@ Internal representation
 	isFull: whether I know the rules around the decision
 	filterRule: the index of the left-recursive rule when the decision is its loop, else nil
 	target: the configurations I am finding
-	scopes, scopeKey, visited: where I have been already, for each alternative
 	isAtEnd: whether the token is the end of the source, which can be read any number of times
+	hasAskedPredicate: whether the result depends on a predicate of the user
+	isPathTooShort: whether the result depends on a call that is not known
+	entries: for each place where I have been, its closure entries
+	pending: the entries to go on from
+	agenda: the order to take them in, as numbers
+	joinable: whether two parent stacks can be joined, by the numbers of the two
 "
 Class {
 	#name : 'AntlrSimulation',
@@ -28,7 +33,8 @@ Class {
 		'isPathTooShort',
 		'entries',
 		'pending',
-		'agenda'
+		'agenda',
+		'joinable'
 	],
 	#category : 'ANTLR-Runtime-Predicting',
 	#package : 'ANTLR-Runtime',
@@ -108,6 +114,7 @@ AntlrSimulation >> begin [
 	isAtEnd := false.
 	target := self newSet.
 	entries := AntlrNumberMap new.
+	joinable := AntlrNumberMap new.
 	pending := OrderedCollection new.
 	agenda removeAll
 ]
@@ -119,16 +126,50 @@ AntlrSimulation >> blindDepth [
 	^ -2
 ]
 
+{ #category : 'testing' }
+AntlrSimulation >> canJoin: aStack with: anotherStack in: aRuleIndex [
+	"Answer whether to follow both stacks together finds the same as to follow each one alone. aRuleIndex is the rule that the prediction is in. The loops of left-recursive rules look at a stack to decide where to go on, so both must decide the same: here, and in each rule that both return to."
+
+	| one other |
+	aStack == anotherStack ifTrue: [ ^ true ].
+	(self returnsToLoop: aStack in: aRuleIndex) == (self returnsToLoop: anotherStack in: aRuleIndex) ifFalse: [ ^ false ].
+	one := other := 1.
+	[ one <= aStack size and: [ other <= anotherStack size ] ] whileTrue: [
+			| state otherState |
+			state := aStack returnStateAt: one.
+			otherState := anotherStack returnStateAt: other.
+			(state = otherState and: [ (self canJoinParent: (aStack parentAt: one) with: (anotherStack parentAt: other) at: state) not ])
+				ifTrue: [ ^ false ].
+			state <= otherState ifTrue: [ one := one + 1 ].
+			otherState <= state ifTrue: [ other := other + 1 ] ].
+	^ true
+]
+
+{ #category : 'testing' }
+AntlrSimulation >> canJoinParent: aStack with: anotherStack at: aStateNumber [
+	"The same parents come again and again, so I remember the answer. The two stacks are enough as the key: the calls on a stack lead into one rule only, so the same two never come with another rule."
+
+	| one other |
+	aStack == anotherStack ifTrue: [ ^ true ].
+	one := stacks numberOf: aStack.
+	other := stacks numberOf: anotherStack.
+	^ joinable
+		  at: ((one min: other) bitShift: 30) + (one max: other)
+		  ifAbsentPut: [ self canJoin: aStack with: anotherStack in: (automaton network stateAt: aStateNumber) ruleIndex ]
+]
+
 { #category : 'closing' }
 AntlrSimulation >> close: aConfiguration depth: anInteger [
 	"Go on from here later, when all the ways to come here are known. anInteger is the number of rules that were called since the rule of the decision. It is -1 behind that rule, however far."
 
-	| key entry |
-	key := aConfiguration keyAt: anInteger.
-	entry := entries at: key ifAbsent: [
-			         ^ self addPending: (entries at: key put: (AntlrClosureEntry new
-						             configuration: aConfiguration depth: anInteger;
-						             yourself)) ].
+	| known entry |
+	known := entries at: (aConfiguration keyAt: anInteger) ifAbsentPut: [ OrderedCollection new: 2 ].
+	entry := known
+		         detect: [ :each | self canJoin: each configuration stack with: aConfiguration stack in: aConfiguration state ruleIndex ]
+		         ifNone: [
+				         ^ self addPending: (known addLast: (AntlrClosureEntry new
+							             configuration: aConfiguration depth: anInteger;
+							             yourself)) ].
 	(entry configuration merge: aConfiguration with: stacks) ifFalse: [ ^ self ].
 	entry isPending ifTrue: [ ^ self ].
 	entry isPending: true.
@@ -150,17 +191,9 @@ AntlrSimulation >> closePending [
 AntlrSimulation >> comesBackToLoop: aConfiguration [
 	"Answer whether this is the loop of a left-recursive rule that was called by its own operators. Then the operators need not be tried here, because the loop that made the call tries them."
 
-	| state stack blockEnd |
-	state := aConfiguration state.
-	stack := aConfiguration stack.
-	stack hasRoot ifTrue: [ ^ false ].
-	blockEnd := state transitions first target endState.
-	stack returnStates do: [ :each |
-			each = AntlrStack unknownReturnState ifTrue: [
-					isPathTooShort := true.
-					^ false ].
-			(self isWayFrom: (automaton network stateAt: each) toLoop: state through: blockEnd) ifFalse: [ ^ false ] ].
-	^ true
+	^ (self returnsToLoop: aConfiguration stack in: aConfiguration state ruleIndex) ifNil: [
+			  isPathTooShort := true.
+			  false ]
 ]
 
 { #category : 'closing' }
@@ -249,21 +282,6 @@ AntlrSimulation >> isPathTooShort [
 	^ isPathTooShort
 ]
 
-{ #category : 'testing' }
-AntlrSimulation >> isWayFrom: aState toLoop: aLoopState through: aBlockEnd [
-	"Answer whether nothing but the end of the operator is between the state and the loop."
-
-	| next |
-	aState ruleIndex = aLoopState ruleIndex ifFalse: [ ^ false ].
-	(aState transitions size = 1 and: [ aState transitions first isEpsilon ]) ifFalse: [ ^ false ].
-	aState == aBlockEnd ifTrue: [ ^ true ].
-	next := aState transitions first target.
-	(aState isBlockEnd and: [ next == aLoopState ]) ifTrue: [ ^ true ].
-	next == aBlockEnd ifTrue: [ ^ true ].
-	^ next isBlockEnd and: [
-		  next transitions size = 1 and: [ next transitions first isEpsilon and: [ next transitions first target == aLoopState ] ] ]
-]
-
 { #category : 'closing' }
 AntlrSimulation >> leaveOutermostRule: aConfiguration depth: anInteger [
 	"In full context this is the end of the source. Else any call to the rule can be the one. A rule without calls is the last one too."
@@ -341,6 +359,18 @@ AntlrSimulation >> require: aCondition for: aConfiguration depth: anInteger [
 				  depth: anInteger ].
 	aCondition isPrecedence ifFalse: [ hasAskedPredicate := true ].
 	(predictor holds: aCondition) ifTrue: [ self close: aConfiguration depth: anInteger ]
+]
+
+{ #category : 'testing' }
+AntlrSimulation >> returnsToLoop: aStack in: aRuleIndex [
+	"Answer whether all the calls on the stack come from the operators of the left-recursive rule that the prediction is in. Answer nil when this depends on a call that is not known."
+
+	(automaton loopOf: aRuleIndex) ifNil: [ ^ false ].
+	aStack hasRoot ifTrue: [ ^ false ].
+	aStack returnStates do: [ :each |
+			each = AntlrStack unknownReturnState ifTrue: [ ^ nil ].
+			((automaton network stateAt: each) ruleIndex = aRuleIndex and: [ automaton returnsToLoopAt: each ]) ifFalse: [ ^ false ] ].
+	^ true
 ]
 
 { #category : 'accessing' }

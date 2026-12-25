@@ -22,25 +22,25 @@ Time in milliseconds. *First* is with a new grammar, *again* is the same text wi
 
 | Grammar, file | Tokens | Load, Pharo | First, Pharo | First, Python | Again, Pharo | Again, Python |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| MySQL, `bitrix_queries_cut.sql` | 31622 | 241 | 2313 | 183798 | 67 | 183405 |
-| Snowflake, `select.sql` | 3120 | 439 | 1905 | 29939 | 6 | 21707 |
-| Elixir, `block.ex` | 4569 | 25 | 3446 | 100556 | 7 | 79029 |
-| CSS 3, `bootstrap.css` | 46974 | 18 | 549 | 5971 | 99 | 3273 |
-| VHDL, `numeric_std-body.vhd` | 15791 | 26 | 266 | 2123 | 51 | 1790 |
-| Modelica, `Joints.mo` | 77002 | 9 | 307 | 1038 | 297 | 1236 |
-| SCSS, `bootstrap/_variables.scss` | 8233 | 15 | 456 | — | 21 | — |
+| MySQL, `bitrix_queries_cut.sql` | 31622 | 215 | 2326 | 183798 | 62 | 183405 |
+| Snowflake, `select.sql` | 3120 | 430 | 1999 | 29939 | 5 | 21707 |
+| Elixir, `block.ex` | 4569 | 23 | 3752 | 100556 | 6 | 79029 |
+| CSS 3, `bootstrap.css` | 46974 | 17 | 603 | 5971 | 97 | 3273 |
+| VHDL, `numeric_std-body.vhd` | 15791 | 24 | 273 | 2123 | 49 | 1790 |
+| Modelica, `Joints.mo` | 77002 | 9 | 263 | 1038 | 256 | 1236 |
+| SCSS, `bootstrap/_variables.scss` | 8233 | 17 | 474 | — | 20 | — |
 
 Memory in megabytes. *Learnt* is what the grammar keeps after the text.
 
 | Grammar | Grammar, Pharo | Grammar, Python | Learnt, Pharo | Learnt, Python | Tree, Pharo | Tree, Python |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| MySQL | 10 | 18 | 105 | 107 | 11 | 19 |
+| MySQL | 10 | 18 | 105 | 107 | 10 | 19 |
 | Snowflake | 16 | 25 | 90 | 39 | 1 | 2 |
-| Elixir | 1 | 2 | 168 | 40 | 1 | 2 |
-| CSS 3 | 0 | 2 | 14 | 17 | 16 | 29 |
+| Elixir | 2 | 2 | 169 | 40 | 1 | 2 |
+| CSS 3 | 0 | 2 | 15 | 17 | 16 | 29 |
 | VHDL | 0 | 5 | 14 | 6 | 9 | 15 |
 | Modelica | 0 | 2 | 2 | 1 | 46 | 72 |
-| SCSS | 0 | — | 18 | — | 2 | — |
+| SCSS | 0 | — | 18 | — | 3 | — |
 
 A dash means that there is no number: the Python file generated for SCSS does not compile, because a token of the
 grammar is named `True`.

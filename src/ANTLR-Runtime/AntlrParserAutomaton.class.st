@@ -12,6 +12,14 @@ Internal representation
 	maxTokenType: the greatest token type
 	analyzer: finds what can come next
 	failure: the prediction state after a token that cannot come
+	tooShort: the prediction state that says that more of the calls must be known
+	fullStacks: makes the stacks of the predictions in full context
+	callPaths: the path with no call, for each prediction mode
+	fullCount: how many caches there are for full contexts
+	closures: for each state, what can be reached from it in its rule without a condition
+	ranks: for each rule, a number that is smaller than those of the rules it can begin with
+	loops: for each rule, the loop over its operators when it is left-recursive
+	loopReturns: for each state, whether a call that returns there goes straight back to this loop
 "
 Class {
 	#name : 'AntlrParserAutomaton',
@@ -32,7 +40,9 @@ Class {
 		'closures',
 		'tooShort',
 		'fullCount',
-		'ranks'
+		'ranks',
+		'loops',
+		'loopReturns'
 	],
 	#category : 'ANTLR-Runtime-Predicting',
 	#package : 'ANTLR-Runtime',
@@ -120,6 +130,14 @@ AntlrParserAutomaton >> closures [
 	^ closures
 ]
 
+{ #category : 'private' }
+AntlrParserAutomaton >> collectLoops [
+
+	loops := Array new: network ruleStarts size.
+	network states do: [ :each | each isPrecedenceDecision ifTrue: [ loops at: each ruleIndex + 1 put: each ] ].
+	loopReturns := Array new: network states size
+]
+
 { #category : 'accessing' }
 AntlrParserAutomaton >> conditions [
 
@@ -188,6 +206,20 @@ AntlrParserAutomaton >> initialize [
 	self knownConditionLike: AntlrNoCondition new
 ]
 
+{ #category : 'testing' }
+AntlrParserAutomaton >> isWayFrom: aState toLoop: aLoopState through: aBlockEnd [
+	"Answer whether nothing but the end of the operator is between the state and the loop of the same rule."
+
+	| next |
+	(aState transitions size = 1 and: [ aState transitions first isEpsilon ]) ifFalse: [ ^ false ].
+	aState == aBlockEnd ifTrue: [ ^ true ].
+	next := aState transitions first target.
+	(aState isBlockEnd and: [ next == aLoopState ]) ifTrue: [ ^ true ].
+	next == aBlockEnd ifTrue: [ ^ true ].
+	^ next isBlockEnd and: [
+		  next transitions size = 1 and: [ next transitions first isEpsilon and: [ next transitions first target == aLoopState ] ] ]
+]
+
 { #category : 'accessing' }
 AntlrParserAutomaton >> knownConditionLike: aCondition [
 	"Answer the condition that is equal to this one and has a number."
@@ -231,6 +263,13 @@ AntlrParserAutomaton >> looks: anObject [
 ]
 
 { #category : 'accessing' }
+AntlrParserAutomaton >> loopOf: aRuleIndex [
+	"Answer the loop over the operators of a left-recursive rule, or nil for another rule."
+
+	^ loops at: aRuleIndex + 1
+]
+
+{ #category : 'accessing' }
 AntlrParserAutomaton >> maxTokenType [
 
 	^ maxTokenType
@@ -258,6 +297,7 @@ AntlrParserAutomaton >> network: aNetwork [
 		            yourself.
 	looks := Array new: aNetwork states size.
 	closures := Array new: aNetwork states size.
+	self collectLoops.
 	failure := AntlrPredictionState new
 		           prediction: 0;
 		           yourself.
@@ -313,6 +353,18 @@ AntlrParserAutomaton >> rankRules [
 	ranks := Array new: network ruleStarts size.
 	next := ranks size.
 	network ruleStarts do: [ :each | next := self rankFrom: each next: next ]
+]
+
+{ #category : 'testing' }
+AntlrParserAutomaton >> returnsToLoopAt: aStateNumber [
+	"Answer whether nothing but the end of an operator is between the state, where a call returns to, and the loop of its left-recursive rule."
+
+	^ (loopReturns at: aStateNumber + 1) ifNil: [
+			  | state |
+			  state := network stateAt: aStateNumber.
+			  loopReturns at: aStateNumber + 1 put: ((self loopOf: state ruleIndex)
+					   ifNil: [ false ]
+					   ifNotNil: [ :loop | self isWayFrom: state toLoop: loop through: loop transitions first target endState ]) ]
 ]
 
 { #category : 'accessing' }

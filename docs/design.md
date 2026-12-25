@@ -33,7 +33,8 @@ another way.
   them for the calls that it looked at: first the last call, then the last two, then four, and so on, until these are
   enough to decide. A result that depends on a predicate of the user is not kept.
 - **Paths are joined before they enter a rule, and not after.** When many paths reach the same rule, the rule is followed
-  once.
+  once. There is one exception. At the loop of a left-recursive rule, the calls behind a path decide where it goes on. So
+  only paths that decide the same there are joined, and the result is the same as if each path was followed alone.
 - **The lexer groups characters.** Characters that no rule tells apart share a class. A state has one place for each
   class, and not one for each character.
 - **There are no generated classes.** The steps of a rule are objects.

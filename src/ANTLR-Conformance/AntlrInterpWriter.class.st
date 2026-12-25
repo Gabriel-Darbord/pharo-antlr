@@ -6,8 +6,9 @@ I write a compiled grammar as the .interp file that the ANTLR tool writes for it
 Class {
 	#name : 'AntlrInterpWriter',
 	#superclass : 'Object',
-	#category : 'ANTLR-Conformance',
-	#package : 'ANTLR-Conformance'
+	#category : 'ANTLR-Conformance-Networks',
+	#package : 'ANTLR-Conformance',
+	#tag : 'Networks'
 }
 
 { #category : 'writing' }

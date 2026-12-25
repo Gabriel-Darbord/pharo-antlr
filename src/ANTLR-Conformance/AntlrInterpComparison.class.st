@@ -17,8 +17,9 @@ Class {
 		'output',
 		'counts'
 	],
-	#category : 'ANTLR-Conformance',
-	#package : 'ANTLR-Conformance'
+	#category : 'ANTLR-Conformance-Networks',
+	#package : 'ANTLR-Conformance',
+	#tag : 'Networks'
 }
 
 { #category : 'running' }

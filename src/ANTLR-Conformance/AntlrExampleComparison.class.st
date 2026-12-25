@@ -106,7 +106,7 @@ AntlrExampleComparison >> grammarsFolder: aFolder [
 	grammarsFolder := aFolder asFileReference
 ]
 
-{ #category : 'comparing' }
+{ #category : 'initialization' }
 AntlrExampleComparison >> initialize [
 
 	super initialize.

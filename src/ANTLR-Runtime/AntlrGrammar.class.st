@@ -116,7 +116,7 @@ AntlrGrammar >> lexerClass: anObject [
 	lexerClass := anObject
 ]
 
-{ #category : 'initialization' }
+{ #category : 'parsing' }
 AntlrGrammar >> lexerOn: aString [
 	"Answer a lexer that reads aString."
 
@@ -256,14 +256,14 @@ AntlrGrammar >> rules: anObject [
 	rules := anObject
 ]
 
-{ #category : 'initialization' }
+{ #category : 'parsing' }
 AntlrGrammar >> tokensOf: aString [
 	"Answer all the tokens of aString. The last one stands for its end."
 
 	^ (self lexerOn: aString) tokens
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing' }
 AntlrGrammar >> warnings [
 	"Answer what was found in the grammar that is no error, but may be a mistake."
 

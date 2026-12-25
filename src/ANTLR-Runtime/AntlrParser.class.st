@@ -483,7 +483,7 @@ AntlrParser >> report: aFormat for: aState from: start to: stop seenAt: aPlace w
 		at: (tokens visibleAt: aPlace)
 ]
 
-{ #category : 'accessing' }
+{ #category : 'initialization' }
 AntlrParser >> reportDecisions [
 	"Tell with the errors when a decision needs the full context, and when the text is ambiguous there. This is of use to improve a grammar."
 

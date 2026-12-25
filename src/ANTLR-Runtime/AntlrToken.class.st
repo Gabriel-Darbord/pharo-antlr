@@ -174,10 +174,10 @@ AntlrToken >> stop: anObject [
 
 { #category : 'accessing' }
 AntlrToken >> text [
-	"Answer the piece of the source, or the text that an action gave me."
+	"Answer the piece of the source, or the text that an action gave me. Behind the last character of the source there is only its end."
 
 	^ text ifNil: [
-			  type = -1
+			  start > source size
 				  ifTrue: [ '<EOF>' ]
 				  ifFalse: [ source copyFrom: start to: stop ] ]
 ]

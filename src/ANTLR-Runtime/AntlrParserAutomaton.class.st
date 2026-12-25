@@ -132,7 +132,7 @@ AntlrParserAutomaton >> failure [
 	^ failure
 ]
 
-{ #category : 'accessing' }
+{ #category : 'caching' }
 AntlrParserAutomaton >> forget [
 	"Start again, as if no text was ever read. This frees the memory of what was learnt."
 
@@ -146,7 +146,7 @@ AntlrParserAutomaton >> forget [
 	self forgetFullContexts
 ]
 
-{ #category : 'accessing' }
+{ #category : 'caching' }
 AntlrParserAutomaton >> forgetFullContexts [
 
 	fullStacks := AntlrStackMerger new
@@ -197,7 +197,7 @@ AntlrParserAutomaton >> knownConditionLike: aCondition [
 			  aCondition ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'caching' }
 AntlrParserAutomaton >> limitFullContexts [
 	"There can be a cache for each way to call the rules, and there is no end of ways. So start again from time to time."
 

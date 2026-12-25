@@ -9,7 +9,7 @@ Class {
 	#tag : 'Runtime'
 }
 
-{ #category : 'tests' }
+{ #category : 'helpers' }
 AntlrEmbeddedCodeTest >> problemsOf: aString code: aBlock [
 
 	^ [
@@ -20,11 +20,47 @@ AntlrEmbeddedCodeTest >> problemsOf: aString code: aBlock [
 ]
 
 { #category : 'tests' }
+AntlrEmbeddedCodeTest >> testArguments [
+
+	| grammar |
+	grammar := AntlrGrammar
+		           fromString:
+		           'grammar G; s : list[2] EOF ; list[int depth] : A list[$depth - 1] | {$depth == 0}? B ; A : ''a'' ; B : ''b'' ;'
+		           code: [ :code |
+				           code arguments: 1 of: 's' do: [ #( 2 ) ].
+				           code arguments: 1 of: 'list' do: [ :parser :node | { ((node at: 'depth') - 1) } ].
+				           code predicate: 1 of: 'list' do: [ :parser :node | (node at: 'depth') = 0 ] ].
+	self assert: (grammar parse: 'aab') asTreeString equals: '(s (list a (list a (list b))) <EOF>)'.
+	self should: [ grammar parse: 'ab' ] raise: AntlrParseError
+]
+
+{ #category : 'tests' }
 AntlrEmbeddedCodeTest >> testBlockForNothing [
 
 	self
 		assert: (self problemsOf: 'lexer grammar L; A : ''a'' ;' code: [ :code | code action: 1 of: 'A' do: [ ] ])
 		equals: 'error: there is a block for the action 1 of the rule A, which does not exist'
+]
+
+{ #category : 'tests' }
+AntlrEmbeddedCodeTest >> testBlocksAroundARule [
+	"The block for @after does not run when the rule had an error."
+
+	| grammar events |
+	events := OrderedCollection new.
+	grammar := AntlrGrammar
+		           fromString: 'grammar G; s @init {a} @after {b} : A B ; catch [Exception e] {c} finally {d} A : ''a'' ; B : ''b'' ;'
+		           code: [ :code |
+				           code beginning: 's' do: [ events add: #beginning ].
+				           code end: 's' do: [ :parser :node | events add: node stop text ].
+				           code error: 's' do: [ :parser :node :error | events add: error messageText ].
+				           code finally: 's' do: [ events add: #finally ] ].
+	grammar parse: 'ab'.
+	self assert: events asArray equals: #( beginning 'b' finally ).
+	events removeAll.
+	grammar parse: 'aa'.
+	self assert: events asArray equals: { #beginning. 'mismatched input ''a'' expecting ''b'''.
+	#finally }
 ]
 
 { #category : 'tests' }
@@ -83,6 +119,24 @@ AntlrEmbeddedCodeTest >> testMembersNeedAClass [
 ]
 
 { #category : 'tests' }
+AntlrEmbeddedCodeTest >> testMessageOfAPredicate [
+
+	| grammar messages |
+	grammar := AntlrGrammar
+		           fromString: 'grammar G; s : {no}?<fail={text}> A | A {no}?<fail=''not here''> ; A : ''a'' ;'
+		           code: [ :code |
+				           code predicate: 1 of: 's' do: [ true ].
+				           code predicate: 2 of: 's' do: [ false ].
+				           code message: 1 of: 's' do: [ 'never' ] ].
+	messages := [
+		            grammar parse: 'a'.
+		            '' ]
+		            on: AntlrParseError
+		            do: [ :error | error errors collect: [ :each | each messageText ] as: Array ].
+	self assert: messages equals: ''
+]
+
+{ #category : 'tests' }
 AntlrEmbeddedCodeTest >> testMissingBlocks [
 
 	self
@@ -92,9 +146,59 @@ AntlrEmbeddedCodeTest >> testMissingBlocks [
 ]
 
 { #category : 'tests' }
+AntlrEmbeddedCodeTest >> testMissingBlocksOfAParser [
+
+	self
+		assert: (self problemsOf: 'grammar G; s @init {a} : x[1] ; x[int i] : {b}? A ; A : ''a'' ;' code: [ ])
+		equals: (String lf join: #( 'error: 1:19: the init of the rule s has no block in Pharo: {a}'
+				    'error: 1:25: the arguments 1 of the rule s has no block in Pharo: {1}'
+				    'error: 1:43: the predicate 1 of the rule x has no block in Pharo: {b}' ))
+]
+
+{ #category : 'tests' }
+AntlrEmbeddedCodeTest >> testNodeClass [
+	"A node that begins with an operand of its own rule has no number, as in Java."
+
+	| grammar |
+	grammar := AntlrGrammar
+		           fromString: 'grammar G; options { contextSuperClass = Node; } s : A e | e ; e : e ''+'' e | A ; A : ''a'' ;'
+		           code: [ :code | code nodeClass: AntlrNumberedTree ].
+	self assert: (grammar parse: 'a+a') asTreeString equals: '(s:2 (e (e:1 a) + (e:1 a)))'
+]
+
+{ #category : 'tests' }
+AntlrEmbeddedCodeTest >> testParserPredicateChoosesAnAlternative [
+
+	| grammar isKeyword |
+	isKeyword := true.
+	grammar := AntlrGrammar
+		           fromString: 'grammar G; s : {keyword}? A # Keyword | A # Name ; A : ''a'' ;'
+		           code: [ :code | code predicate: 1 of: 's' do: [ isKeyword ] ].
+	self assert: (grammar parse: 'a') label equals: 'Keyword'.
+	isKeyword := false.
+	self assert: (grammar parse: 'a') label equals: 'Name'
+]
+
+{ #category : 'tests' }
 AntlrEmbeddedCodeTest >> testSuperClassNeedsAClass [
 
 	self
 		assert: (self problemsOf: 'lexer grammar L; options { superClass = Base; } A : ''a'' ;' code: [ ])
 		equals: 'error: 1:40: the option superClass = Base needs a class in Pharo: give one with lexerClass:'
+]
+
+{ #category : 'tests' }
+AntlrEmbeddedCodeTest >> testTranslator [
+
+	| grammar pieces |
+	pieces := OrderedCollection new.
+	grammar := AntlrGrammar fromString: 'grammar G; s : {yes}? A {done} ; A : ''a'' {more} ;' code: [ :code |
+			           code translator: [ :text :kind :rule |
+					           pieces add: {
+							           text.
+							           kind.
+							           rule }.
+					           [ true ] ] ].
+	self assert: (grammar parse: 'a') asTreeString equals: '(s a)'.
+	self assertCollection: pieces hasSameElements: #( #( 'yes' predicate 's' ) #( 'done' action 's' ) #( 'more' action 'A' ) )
 ]

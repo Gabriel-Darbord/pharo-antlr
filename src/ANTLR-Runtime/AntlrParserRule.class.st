@@ -204,6 +204,7 @@ AntlrParserRule >> runBodyOn: aParser [
 	| error |
 	error := [
 		         body runOn: aParser.
+		         aParser context stop: aParser tokens previous.
 		         ending ifNotNil: [ ending cull: aParser cull: aParser context ].
 		         nil ]
 		         on: AntlrRecognitionError

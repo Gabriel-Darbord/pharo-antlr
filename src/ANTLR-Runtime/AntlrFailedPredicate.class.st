@@ -12,7 +12,7 @@ Class {
 	#tag : 'Errors'
 }
 
-{ #category : 'describing' }
+{ #category : 'private' }
 AntlrFailedPredicate >> describe [
 
 	^ 'rule {1} {2}' format: {

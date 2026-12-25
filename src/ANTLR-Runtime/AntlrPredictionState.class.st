@@ -103,7 +103,7 @@ AntlrPredictionState >> isFullContextNeeded [
 	^ isFullContextNeeded
 ]
 
-{ #category : 'accessing' }
+{ #category : 'changing' }
 AntlrPredictionState >> needFullContext [
 
 	isFullContextNeeded := true.
@@ -186,7 +186,7 @@ AntlrPredictionState >> targetsDo: aBlock [
 	-1 to: maxTokenType do: [ :type | (self targetFor: type) ifNotNil: [ :target | aBlock value: type value: target ] ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'changing' }
 AntlrPredictionState >> widen [
 	"The end of the source has the type -1, so it gets the first place."
 

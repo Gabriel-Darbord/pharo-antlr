@@ -18,6 +18,13 @@ Class {
 	#tag : 'Trees'
 }
 
+{ #category : 'visiting' }
+AntlrParseTree >> acceptVisitor: aVisitor [
+	"Answer what aVisitor answers for me."
+
+	^ self subclassResponsibility
+]
+
 { #category : 'enumerating' }
 AntlrParseTree >> allNamed: aRuleName [
 	"Answer all the nodes of a rule at any depth, me included."
@@ -131,6 +138,13 @@ AntlrParseTree >> stop [
 	"Answer my last token."
 
 	^ self subclassResponsibility
+]
+
+{ #category : 'visiting' }
+AntlrParseTree >> tellListener: aListener [
+	"Tell aListener about me and all nodes below me."
+
+	self subclassResponsibility
 ]
 
 { #category : 'accessing' }

@@ -93,6 +93,31 @@ AntlrLexerTest >> testLongestMatch [
 ]
 
 { #category : 'tests' }
+AntlrLexerTest >> testManyRules [
+	"The Java test suite has this test too, because of limits that Pharo does not have."
+
+	| grammar |
+	grammar := AntlrGrammar fromString: (String streamContents: [ :stream |
+				            stream << 'lexer grammar L; WS: [ \t\r\n]+ -> skip;'.
+				            0 to: 3999 do: [ :each | stream << (' KW{1} : ''KW'' ''{1}'';' format: { each }) ] ]).
+	self assert: (grammar tokensOf: 'KW400') first printString equals: '[@0,0:4=''KW400'',<402>,1:0]'
+]
+
+{ #category : 'tests' }
+AntlrLexerTest >> testManyStates [
+	"More than 65,535 states."
+
+	| grammar names tokens |
+	names := (1 to: 1024) collect: [ :each | 'T_' , (each printPaddedWith: $0 to: 6) , (String new: 70 withAll: $_) ].
+	grammar := AntlrGrammar fromString: (String streamContents: [ :stream |
+				            stream << 'lexer grammar L; WS: [ \t\r\n]+ -> skip;'.
+				            names do: [ :each | stream << (' {1} : ''{1}'';' format: { each }) ] ]).
+	tokens := grammar tokensOf: (String lf join: names).
+	self assert: (tokens allButLast collect: [ :each | each text ]) equals: names.
+	self assert: grammar lexer network states size > 65535
+]
+
+{ #category : 'tests' }
 AntlrLexerTest >> testModeWithoutReturn [
 
 	self

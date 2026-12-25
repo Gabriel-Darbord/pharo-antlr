@@ -12,6 +12,8 @@ I hold what stands for the code that a grammar has inside. A grammar has its cod
 The blocks of a lexer rule get the lexer. The blocks of a parser rule get the parser and the node of the rule in the tree. They can take fewer arguments.
 
 A grammar with the option superClass, or with members, needs a class: AntlrLexer or AntlrParser when the blocks do all the work, or a subclass that does what these members do. For the option contextSuperClass, nodeClass: takes a subclass of AntlrRuleTree. This one is not required, because the tree has the same nodes without it.
+
+When the code of a grammar can be translated by a program, translator: takes a block that does it.
 "
 Class {
 	#name : 'AntlrEmbeddedCode',
@@ -22,7 +24,8 @@ Class {
 		'isIgnoringActions',
 		'lexerClass',
 		'parserClass',
-		'nodeClass'
+		'nodeClass',
+		'translator'
 	],
 	#category : 'ANTLR-Runtime-Embedded Code',
 	#package : 'ANTLR-Runtime',
@@ -72,6 +75,13 @@ AntlrEmbeddedCode >> blockAs: aKind number: anIndex of: aRuleName [
 		       anIndex }.
 	used add: key.
 	^ blocks at: key ifAbsent: [ nil ]
+]
+
+{ #category : 'blocks' }
+AntlrEmbeddedCode >> blockFrom: aString as: aKind of: aRuleName [
+	"Answer a block for the text of a piece of code, or nil when nobody can translate it."
+
+	^ translator ifNotNil: [ translator cull: aString cull: aKind cull: aRuleName ]
 ]
 
 { #category : 'blocks' }
@@ -141,7 +151,7 @@ AntlrEmbeddedCode >> lexerClass: aClass [
 	lexerClass := aClass
 ]
 
-{ #category : 'giving code' }
+{ #category : 'blocks' }
 AntlrEmbeddedCode >> message: anIndex of: aRuleName do: aBlock [
 	"aBlock answers the message for a predicate that is false. It stands for the code in its option fail."
 
@@ -198,6 +208,13 @@ AntlrEmbeddedCode >> put: aBlock as: aKind number: anIndex of: aRuleName [
 				aRuleName asString.
 				anIndex }
 		put: aBlock
+]
+
+{ #category : 'blocks' }
+AntlrEmbeddedCode >> translator: aBlock [
+	"aBlock answers the block for a piece of code that has none, or nil. It gets the text, then what it is, such as #action or #predicate, then the name of the rule."
+
+	translator := aBlock
 ]
 
 { #category : 'blocks' }

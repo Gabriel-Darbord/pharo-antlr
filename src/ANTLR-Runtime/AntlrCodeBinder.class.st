@@ -81,15 +81,16 @@ AntlrCodeBinder >> bindRuleBlocks [
 AntlrCodeBinder >> blockAs: aKind number: anIndex at: aToken text: aString [
 	"Answer the block for a piece of code, or report that there is none."
 
-	^ (code blockAs: aKind number: anIndex of: rule name) ifNil: [
-			  log error: nil at: aToken message: ('the {1} of the rule {2} has no block in Pharo: \{{3}\}' format: {
-						   (anIndex ifNil: [ aKind ] ifNotNil: [
-								    '{1} {2}' format: {
-										    aKind.
-										    anIndex } ]).
-						   rule name.
-						   aString }).
-			  nil ]
+	(code blockAs: aKind number: anIndex of: rule name) ifNotNil: [ :block | ^ block ].
+	(code blockFrom: aString as: aKind of: rule name) ifNotNil: [ :block | ^ block ].
+	log error: nil at: aToken message: ('the {1} of the rule {2} has no block in Pharo: \{{3}\}' format: {
+				 (anIndex ifNil: [ aKind ] ifNotNil: [
+						  '{1} {2}' format: {
+								  aKind.
+								  anIndex } ]).
+				 rule name.
+				 aString }).
+	^ nil
 ]
 
 { #category : 'visiting' }

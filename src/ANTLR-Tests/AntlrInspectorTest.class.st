@@ -46,7 +46,7 @@ AntlrInspectorTest >> testKindOfRules [
 	| presenter modes |
 	presenter := AntlrRulesPresenter on: grammar.
 	self
-		assert: (grammar allRules collect: [ :each | presenter kindOf: each ]) asArray
+		assert: (grammar allRules collect: [ :each | presenter kindOf: each ] as: Array)
 		equals: #( 'parser' 'parser' 'lexer' 'lexer' 'fragment' 'lexer' ).
 	modes := AntlrGrammar fromString: 'lexer grammar L; A: ''a'' -> mode(M); mode M; B: ''b'';'.
 	self assert: (presenter kindOf: modes allRules last) equals: 'lexer, M'
@@ -57,7 +57,7 @@ AntlrInspectorTest >> testRulesShowTheirSource [
 
 	| presenter |
 	presenter := self open: (AntlrRulesPresenter on: grammar).
-	self assert: (presenter rules items collect: [ :each | each name ]) asArray equals: #( 'start' 'e' 'T__0' 'INT' 'X' 'WS' ).
+	self assert: (presenter rules items collect: [ :each | each name ] as: Array) equals: #( 'start' 'e' 'T__0' 'INT' 'X' 'WS' ).
 	self assert: presenter source text asString equals: 'start: e EOF;'.
 	presenter rules selectIndex: 5.
 	self assert: presenter source text asString equals: 'fragment X: [a-z] ;'

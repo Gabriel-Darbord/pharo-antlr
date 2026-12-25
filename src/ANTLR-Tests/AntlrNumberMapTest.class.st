@@ -17,7 +17,7 @@ AntlrNumberMapTest >> testAgendaGivesTheSmallest [
 	numbers := (1 to: 100) collect: [ :each | each * 37 \\ 101 ].
 	numbers do: [ :each | agenda add: each ].
 	self assert: (numbers collect: [ :each | agenda removeFirst ]) equals: (1 to: 100) asArray.
-	self assert: agenda isEmpty
+	self assertEmpty: agenda
 ]
 
 { #category : 'tests' }

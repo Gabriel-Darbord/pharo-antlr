@@ -48,6 +48,7 @@ AntlrTestCase >> setUp [
 
 { #category : 'helpers' }
 AntlrTestCase >> textOf: problems [
+	"Answer a line for each problem. They end like the lines of a literal in the code of a test."
 
-	^ String lf join: (problems collect: [ :each | each printString ])
+	^ String cr join: (problems collect: [ :each | each printString ])
 ]

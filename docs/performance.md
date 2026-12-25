@@ -34,7 +34,7 @@ Memory in megabytes. *Learnt* is what the grammar keeps after the text.
 
 | Grammar | Grammar, Pharo | Grammar, Python | Learnt, Pharo | Learnt, Python | Tree, Pharo | Tree, Python |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| MySQL | 10 | — | 105 | — | 11 | — |
+| MySQL | 10 | 18 | 105 | 107 | 11 | 19 |
 | Snowflake | 16 | 25 | 90 | 39 | 1 | 2 |
 | Elixir | 1 | 2 | 168 | 40 | 1 | 2 |
 | CSS 3 | 0 | 2 | 14 | 17 | 16 | 29 |
@@ -42,8 +42,8 @@ Memory in megabytes. *Learnt* is what the grammar keeps after the text.
 | Modelica | 0 | 2 | 2 | 1 | 46 | 72 |
 | SCSS | 0 | — | 18 | — | 2 | — |
 
-A dash means that there is no number. The Python file generated for SCSS does not compile, because a token of the
-grammar is named `True`. MySQL was not measured, because Python is many times slower while it counts its memory.
+A dash means that there is no number: the Python file generated for SCSS does not compile, because a token of the
+grammar is named `True`.
 
 Measured on an Apple M5 Max with Pharo 14 and Python 3.13. The numbers say which is faster and by how much, and not what
 your computer will show. *Again* is the middle one of five runs in Pharo, and the fastest of one or two in Python.
@@ -52,8 +52,8 @@ your computer will show. *Again* is the middle one of five runs in Pharo, and th
 
 Some decisions need the **full context**, the chain of rules that called this one. The runtimes of ANTLR compute these
 decisions again each time they meet them. This library [keeps them](design.md). That is why MySQL, Snowflake and
-Elixir gain much more than the others, and why they take more memory. Where the full context is rare, as in Modelica, the
-two are much closer.
+Elixir gain much more than the others. It takes memory: Snowflake and Elixir learn more here than in Python. Where the
+full context is rare, as in Modelica, the two are much closer.
 
 ## The memory it takes
 

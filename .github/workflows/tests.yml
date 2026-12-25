@@ -1,0 +1,41 @@
+name: Tests
+
+# Runs the tests and the runtime test suite of ANTLR on one Pharo version, for
+# the workflows that call it.
+on:
+  workflow_call:
+    inputs:
+      smalltalk:
+        description: The image, as smalltalkCI names it.
+        required: true
+        type: string
+      optional:
+        description: Whether a failure leaves the run green.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: ${{ inputs.optional }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fetch the test suite of ANTLR
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: antlr/antlr4
+          ref: f78555a0a2325036d14bb8c36ad4e78c262b1840
+          path: upstream/antlr4
+          sparse-checkout: runtime-testsuite/resources/org/antlr/v4/test/runtime/descriptors
+      - uses: hpi-swa/setup-smalltalkCI@c0a3a3b942ac515b6c3846ca2f65802d353757ef # 1.6.3
+        with:
+          smalltalk-image: ${{ inputs.smalltalk }}
+      - run: smalltalkci -s ${{ inputs.smalltalk }}
+        shell: bash
+        env:
+          ANTLR_TESTSUITE: ${{ github.workspace }}/upstream/antlr4/runtime-testsuite

@@ -460,7 +460,7 @@ AntlrGrammarScanner >> tokenText [
 
 { #category : 'private' }
 AntlrGrammarScanner >> tokenTextInside [
-	"Answer the text of the token without the character at each end."
+	"Answer the text of the token without the character at each end. There is only one end when the grammar stops behind it."
 
-	^ text copyFrom: start + 1 to: position - 2
+	^ text copyFrom: start + 1 to: (position - 2 max: start)
 ]

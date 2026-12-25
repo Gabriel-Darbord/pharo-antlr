@@ -68,6 +68,17 @@ AntlrGrammarParser >> current [
 ]
 
 { #category : 'errors' }
+AntlrGrammarParser >> currentSource [
+	"Answer the current token as it is written. Code can be long, so answer its first line only."
+
+	| lines |
+	lines := (source copyFrom: self current start to: self current stop) lines.
+	^ lines size > 1
+		  ifTrue: [ lines first trimRight , ' ...' ]
+		  ifFalse: [ lines first ]
+]
+
+{ #category : 'errors' }
 AntlrGrammarParser >> describe: aType [
 
 	^ aType
@@ -608,6 +619,22 @@ AntlrGrammarParser >> parseSuffixOf: anElement from: aToken [
 ]
 
 { #category : 'errors' }
+AntlrGrammarParser >> placeOfRuleAfter: aRule [
+	"aRule has no semicolon. Answer the place of the token where the next rule begins, or 0 when what stands here belongs to no other rule."
+
+	| place |
+	(#( #':' #returns #locals #@ ) includes: self current type) ifFalse: [ ^ position ].
+	place := position - 1.
+	(self isAt: #':')
+		ifTrue: [ (#( #ruleName #tokenName ) includes: (tokens at: place) type) ifFalse: [ ^ 0 ] ]
+		ifFalse: [ [ (tokens at: place) == aRule token or: [ (tokens at: place) type = #ruleName ] ] whileFalse: [ place := place - 1 ] ].
+	(tokens at: place) == aRule token ifTrue: [ ^ 0 ].
+	^ (tokens at: place - 1) type = #fragment
+		  ifTrue: [ place - 1 ]
+		  ifFalse: [ place ]
+]
+
+{ #category : 'errors' }
 AntlrGrammarParser >> recoverDuring: aBlock [
 	"After a syntax error, go on behind the next semicolon."
 
@@ -618,16 +645,15 @@ AntlrGrammarParser >> recoverDuring: aBlock [
 				error return ]
 ]
 
-{ #category : 'parsing - rules' }
+{ #category : 'errors' }
 AntlrGrammarParser >> reportMissingSemicolonOf: aRule [
 	"The name of the next rule was read as an element of this one. Go back to it, so that the next rule is read too."
 
+	| next |
+	next := self placeOfRuleAfter: aRule.
+	next = 0 ifTrue: [ self unexpected: 'an element, | or ;' ].
 	log error: 50 at: aRule token message: ('the rule {1} has no semicolon at its end' format: { aRule name }).
-	(self isAt: #':') ifTrue: [
-			position := position - 1.
-			(tokens at: position - 1) type = #fragment ifTrue: [ position := position - 1 ] ].
-	(#( #returns #locals #@ ) includes: self current type) ifTrue: [
-		[ (tokens at: position) type = #ruleName ] whileFalse: [ position := position - 1 ] ]
+	position := next
 ]
 
 { #category : 'initialization' }
@@ -648,7 +674,7 @@ AntlrGrammarParser >> unexpected: aString [
 			 ifTrue: [ 'the grammar ends where {1} should follow' format: { aString } ]
 			 ifFalse: [
 					 '{1} is not expected here: {2} should follow' format: {
-							 self current text.
+							 self currentSource.
 							 aString } ]).
 	AntlrGrammarSyntaxError signal
 ]

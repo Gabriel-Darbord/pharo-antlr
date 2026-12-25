@@ -92,8 +92,12 @@ AntlrGrammarReader >> merge: anImportedGrammar into: aGrammar [
 
 { #category : 'reading' }
 AntlrGrammarReader >> parse: aSource [
+	"A grammar without a name has an error. Stop there, because everything else needs the name."
 
-	^ AntlrGrammarParser parse: aSource text named: aSource name log: log
+	| grammar |
+	grammar := AntlrGrammarParser parse: aSource text named: aSource name log: log.
+	grammar name ifNil: [ log signalErrors ].
+	^ grammar
 ]
 
 { #category : 'reading' }

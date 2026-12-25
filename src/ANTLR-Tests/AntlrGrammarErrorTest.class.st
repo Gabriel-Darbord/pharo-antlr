@@ -10,6 +10,24 @@ Class {
 }
 
 { #category : 'tests' }
+AntlrGrammarErrorTest >> testActionNameBehindColon [
+	"To go back to s would read it for ever."
+
+	self
+		assert: (self problemsOf: 'grammar Behind; s : @ ; A : ''a'' ;')
+		equals: 'error(50): Behind.g4:1:20: @ is not expected here: an element, | or ; should follow'
+]
+
+{ #category : 'tests' }
+AntlrGrammarErrorTest >> testActionNameInsideRule [
+	"No other rule begins before the @, so there is none to go back to."
+
+	self
+		assert: (self problemsOf: 'grammar Inside; s : A @ b ; A : ''a'' ;')
+		equals: 'error(50): Inside.g4:1:22: @ is not expected here: an element, | or ; should follow'
+]
+
+{ #category : 'tests' }
 AntlrGrammarErrorTest >> testAltLabelRepeated [
 
 	self
@@ -125,6 +143,18 @@ A : [a]* ;')
 ]
 
 { #category : 'tests' }
+AntlrGrammarErrorTest >> testEndsBehindBrace [
+
+	#( 'grammar X; s : {' '1:15: the code that begins here has no closing }' 'grammar X; s @init {' '1:19: the code that begins here has no closing }'
+	   'grammar X; s [' '1:13: the code that begins here has no closing ]' ) pairsDo: [ :text :expected |
+			self
+				should: [ AntlrGrammar fromString: text ]
+				raise: AntlrGrammarError
+				whoseDescriptionIncludes: expected
+				description: text ]
+]
+
+{ #category : 'tests' }
 AntlrGrammarErrorTest >> testFragmentCommand [
 
 	self
@@ -228,6 +258,21 @@ A : [a] ;
 mode M;
 B : [b] ;')
 		equals: 'error(120): ModeInCombined.g4:4:5: only a lexer grammar has modes, and M is one'
+]
+
+{ #category : 'tests' }
+AntlrGrammarErrorTest >> testNoName [
+
+	#( '' 'error(50): 1:0: the grammar ends where grammar should follow'
+	   '// nothing' 'error(50): 1:10: the grammar ends where grammar should follow'
+	   'grammar' 'error(50): 1:7: the grammar ends where a name should follow'
+	   'grammar ;' 'error(50): 1:8: ; is not expected here: a name should follow'
+	   's : A ;' 'error(50): 1:0: s is not expected here: grammar should follow' ) pairsDo: [ :text :expected |
+			self
+				should: [ AntlrGrammar fromString: text ]
+				raise: AntlrGrammarError
+				whoseDescriptionIncludes: expected
+				description: text ]
 ]
 
 { #category : 'tests' }
@@ -418,6 +463,16 @@ AntlrGrammarErrorTest >> testUndefinedRule [
 a : A b ;
 A : [a] ;')
 		equals: 'error(56): UndefinedRule.g4:2:6: there is no rule b'
+]
+
+{ #category : 'tests' }
+AntlrGrammarErrorTest >> testUnexpectedCode [
+	"Only the first line of the code is in the sentence."
+
+	self
+		assert: (self problemsOf: 'grammar Code; {one
+two} s : A ; A : ''a'' ;')
+		equals: 'error(50): Code.g4:1:14: {one ... is not expected here: a rule should follow'
 ]
 
 { #category : 'tests' }

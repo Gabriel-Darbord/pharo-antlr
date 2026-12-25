@@ -35,6 +35,14 @@ AntlrParseError >> isResumable [
 ]
 
 { #category : 'accessing' }
+AntlrParseError >> messageText [
+	"Each error is a line, with its place and its sentence."
+
+	^ messageText ifNil: [
+		  String streamContents: [ :stream | errors ifNotNil: [ errors do: [ :each | stream print: each ] separatedBy: [ stream lf ] ] ] ]
+]
+
+{ #category : 'accessing' }
 AntlrParseError >> tree [
 
 	^ tree

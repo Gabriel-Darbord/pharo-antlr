@@ -82,7 +82,8 @@ go on with the tree.
 	do: [ :error | error errors collect: [ :each | each printString ] ]
 ```
 
-An error has its `line`, its `column` and its `messageText`. The sentences are those of ANTLR.
+An error has its `line`, its `column` and its `messageText`. The sentences are those of ANTLR. The `messageText` of the
+`AntlrParseError` has one line for each error.
 
 Ask for a parser when a text with errors is normal, as in an editor. A parser signals nothing.
 

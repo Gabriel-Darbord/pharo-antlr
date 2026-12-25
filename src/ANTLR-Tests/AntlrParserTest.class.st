@@ -58,6 +58,18 @@ AntlrParserTest >> testAssociativity [
 ]
 
 { #category : 'tests - errors' }
+AntlrParserTest >> testErrorInOperatorWithTwoAlternatives [
+	"The minus is in two alternatives, and they group on different sides. ANTLR looks at each call alone when it decides whether the loop of the operators was called by itself."
+
+	grammar := AntlrGrammar fromString: 'grammar G; s : e EOF ;
+	e : ''*'' e | e ''.'' e | ID | <assoc=right> e (''+''|''-'') e | e ''>'' e | e ''-'' e ;
+	ID : [a-z] ; WS : [ ] -> skip ;'.
+	self
+		assert: (self errorsOf: 'a - b - c d')
+		equals: #( 'line 1:10 extraneous input ''d'' expecting <EOF>' '(s (e (e a) - (e (e b) - (e c))) d <EOF>)' )
+]
+
+{ #category : 'tests - errors' }
 AntlrParserTest >> testExtraToken [
 
 	self assert: (self errorsOf: '1 a') equals: #( 'line 1:2 extraneous input ''a'' expecting <EOF>'
@@ -96,6 +108,19 @@ AntlrParserTest >> testLoops [
 
 	grammar := self grammarWith: 's : ID* (INT ID)+ INT? (ID | INT ID)? EOF ;'.
 	self assert: (grammar parse: 'a b 1 c 2 d 3') asTreeString equals: '(s a b 1 c 2 d 3 <EOF>)'
+]
+
+{ #category : 'tests - errors' }
+AntlrParserTest >> testMessageOfParseError [
+
+	self
+		should: [ grammar parse: '1 + * 2 )' ]
+		raise: AntlrParseError
+		whoseDescriptionIncludes: 'line 1:4 extraneous input ''*'' expecting '
+		description: 'the place and the sentence of the first error'.
+	[ grammar parse: '1 + * 2 )' ]
+		on: AntlrParseError
+		do: [ :error | self assert: error messageText lines size equals: error errors size ]
 ]
 
 { #category : 'tests - errors' }

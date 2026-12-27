@@ -173,8 +173,41 @@ AntlrPredictionTest >> testSecondParseIsTheSame [
 ]
 
 { #category : 'tests' }
+AntlrPredictionTest >> testStateMetFirstDecidesAfterError [
+	"In r, two states differ only in whether the rule has ended. In one text, ANTLR takes the first one again for the second, and this decides where the error is."
+
+	self
+		assert: (self
+				 errorsAndTreeOf: 'bcb'
+				 with:
+				 (AntlrGrammar fromString:
+					  'grammar G; s : r r EOF ; r : (B | C | D)+ C+ | A | ; A : ''a'' ; B : ''b'' ; C : ''c'' ; D : ''d'' ;'))
+		equals: #( 'line 1:0 mismatched input ''b'' expecting <EOF>' '(s r r b c b)' )
+]
+
+{ #category : 'tests' }
 AntlrPredictionTest >> testTextsBeforeDoNotMatter [
-	"Two states that differ only in whether the rule of the decision has ended are not the same: after an error, this tells which alternative to take."
+	"The state that decides after an error is the first one of this text, and not one that a text before has met first."
+
+	| results |
+	results := {
+		           ('bbc' -> #( 'line 1:3 no viable alternative at input ''bbc''' 'line 1:2 extraneous input ''c'' expecting <EOF>'
+		               '(s r (r b b) c <EOF>)' )).
+		           ('bbbc'
+		            ->
+		            #( 'line 1:4 no viable alternative at input ''bbbc''' 'line 1:4 missing ''b'' at ''<EOF>'''
+		               '(s r (r b b b c <missing ''b''>) <EOF>)' )) }.
+	{
+		results.
+		results reversed } do: [ :order |
+			| grammar |
+			grammar := AntlrGrammar fromString: 'grammar G; s : r r EOF ; r : B* (B | C) B | ; B : ''b'' ; C : ''c'' ;'.
+			order do: [ :each | self assert: (self errorsAndTreeOf: each key with: grammar) equals: each value ] ]
+]
+
+{ #category : 'tests' }
+AntlrPredictionTest >> testTextsBeforeDoNotMatterForOperators [
+	"The start of the loop in e is known from the text before. The filter of e must still count for the tokens after it."
 
 	| source grammar expected |
 	source := 'grammar G; s : e e EOF ; e : e D B e | D | e D e | e B e ; B : ''b'' ; D : ''d'' ;'.

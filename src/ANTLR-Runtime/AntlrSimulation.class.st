@@ -251,6 +251,13 @@ AntlrSimulation >> comesBackToLoop: aConfiguration [
 			  false ]
 ]
 
+{ #category : 'initialization' }
+AntlrSimulation >> decision: aDecisionCache [
+	"Work for this decision from now on. The filter of a left-recursive rule counts after each token, so this must be told even when the start is known from another text."
+
+	filterRule := aDecisionCache isPrecedenceDecision ifTrue: [ aDecisionCache state ruleIndex ]
+]
+
 { #category : 'testing' }
 AntlrSimulation >> dependsOnOrder [
 	"Answer whether my last answer can be another one when each path is followed alone. AntlrOrderedSimulation tells why."
@@ -454,7 +461,7 @@ AntlrSimulation >> startOf: aDecisionCache on: aStack [
 	"Answer the configurations before the first token."
 
 	self begin.
-	filterRule := aDecisionCache isPrecedenceDecision ifTrue: [ aDecisionCache state ruleIndex ].
+	self decision: aDecisionCache.
 	aDecisionCache state transitions doWithIndex: [ :each :index |
 			self
 				close: (AntlrConfiguration new

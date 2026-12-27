@@ -38,14 +38,14 @@ another way.
 - **Paths are followed one by one where their order matters.** Joined paths do not give the order of ANTLR. Before the
   first token of a decision, this order can change the result when there are predicates. There, `AntlrOrderedSimulation`
   follows each path alone, in the order of ANTLR.
+- **What was read before does not change a result.** Two states of a prediction can differ only in this: which paths have
+  left the rule of the decision. ANTLR takes them for one state and keeps the one it made first. After an error, this can
+  decide which alternative is taken. So with ANTLR, the tree of a text with an error can depend on the texts before it.
+  Here both states are kept, and each parser uses the one that it met first itself. A text always gives the result of a
+  new parser of ANTLR.
 - **The lexer groups characters.** Characters that no rule tells apart share a class. A state has one place for each
   class, and not one for each character.
 - **There are no generated classes.** The steps of a rule are objects.
-
-There is one known difference in the results, and only for a text with a syntax error. After an error, a prediction takes
-an alternative with which its rule has already ended. The runtime of ANTLR can take a state from an earlier prediction although it says
-something else about this. Then the tree and the errors depend on what was read before. Here such states are not the
-same, so a text gives the same result each time. It is the result that ANTLR gives when it has learnt nothing yet.
 
 What a grammar learnt is in its two automata. The memory is never freed on its own, except that a parser forgets what it
 kept for full contexts when there are too many. `grammar parserAutomaton forget` frees what the parser learnt.

@@ -7,6 +7,7 @@ This is the algorithm ALL(*) of Terence Parr, Sam Harwell and Kathleen Fisher: h
 
 Internal representation
 	automaton: the parser automaton, with the caches of all decisions
+	number: my number among the predictors of the automaton. It tells which states I have met
 	parser: the parser I work for
 	simulation: goes through the network without context
 	orderedSimulation: does the same where the order of the paths matters
@@ -26,7 +27,8 @@ Class {
 		'mode',
 		'start',
 		'fullSimulation',
-		'orderedSimulation'
+		'orderedSimulation',
+		'number'
 	],
 	#category : 'ANTLR-Runtime-Predicting',
 	#package : 'ANTLR-Runtime',
@@ -69,6 +71,7 @@ AntlrPredictor >> automaton [
 AntlrPredictor >> automaton: anAutomaton [
 
 	automaton := anAutomaton.
+	number := anAutomaton nextPredictorNumber.
 	simulation := AntlrSimulation new
 		              automaton: anAutomaton;
 		              stacks: anAutomaton stacks;
@@ -134,7 +137,9 @@ AntlrPredictor >> computeStartOf: aDecisionCache under: aCallPath [
 AntlrPredictor >> computeTargetOf: aState for: aTokenType [
 
 	| configurations next conflicts |
-	configurations := simulation after: aState configurations over: aTokenType.
+	configurations := simulation
+		                  decision: cache;
+		                  after: aState configurations over: aTokenType.
 	configurations ifNil: [
 			aState targetFor: aTokenType put: automaton failure.
 			^ automaton failure ].
@@ -294,12 +299,12 @@ AntlrPredictor >> predict: aDecisionNumber [
 	cache := automaton cacheAt: aDecisionNumber.
 	tokens := parser tokens.
 	start := place := tokens position.
-	state := (cache startFor: parser precedence) ifNil: [ self computeStart ].
+	state := ((cache startFor: parser precedence) ifNil: [ self computeStart ]) variantMetBy: number.
 	type := tokens typeAt: place.
 	[
 		next := (state targetFor: type) ifNil: [ self computeTargetOf: state for: type ].
 		next prediction isNil ] whileTrue: [
-			state := next.
+			state := next variantMetBy: number.
 			type = -1 ifFalse: [
 					place := place + 1.
 					type := tokens typeAt: place ] ].

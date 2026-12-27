@@ -79,7 +79,13 @@ AntlrConfiguration >> condition: anObject [
 AntlrConfiguration >> endsDecisionRule [
 	"Answer whether the rule of the decision can end here."
 
-	^ outerDepth > 0 or: [ state isRuleStop and: [ stack hasRoot ] ]
+	^ self hasLeftDecisionRule or: [ state isRuleStop and: [ stack hasRoot ] ]
+]
+
+{ #category : 'testing' }
+AntlrConfiguration >> hasLeftDecisionRule [
+
+	^ outerDepth > 0
 ]
 
 { #category : 'accessing' }
@@ -96,13 +102,12 @@ AntlrConfiguration >> isFilterExempt: anObject [
 
 { #category : 'comparing' }
 AntlrConfiguration >> isSameAs: aConfiguration [
-	"The number of rules that I have left says nothing, but whether I have left one does: then the rule of the decision can end here."
+	"As in ANTLR, it does not count here whether I have left the rule of the decision. AntlrPredictionState tells what this means."
 
 	^ stack == aConfiguration stack and: [
 			  state == aConfiguration state and: [
 					  alternative = aConfiguration alternative and: [
-							  condition == aConfiguration condition and: [
-								  isFilterExempt == aConfiguration isFilterExempt and: [ outerDepth > 0 == (aConfiguration outerDepth > 0) ] ] ] ] ]
+						  condition == aConfiguration condition and: [ isFilterExempt == aConfiguration isFilterExempt ] ] ] ]
 ]
 
 { #category : 'accessing' }

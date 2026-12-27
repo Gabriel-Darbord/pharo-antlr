@@ -34,15 +34,25 @@ AntlrDecisionCache >> isPrecedenceDecision [
 	^ state isPrecedenceDecision
 ]
 
+{ #category : 'private' }
+AntlrDecisionCache >> keep: aPredictionState number: anInteger [
+
+	aPredictionState configurations freeze.
+	aPredictionState number: anInteger
+]
+
 { #category : 'accessing' }
 AntlrDecisionCache >> knownStateLike: aPredictionState [
-	"Answer the state that is equal to this one, or keep this one."
+	"Answer the state that has no difference to this one, or keep this one."
 
-	^ states at: aPredictionState ifAbsentPut: [
-			  aPredictionState configurations freeze.
-			  aPredictionState
-				  number: states size;
-				  yourself ]
+	| first |
+	first := states at: aPredictionState ifAbsent: [
+			         self keep: aPredictionState number: states size.
+			         ^ states at: aPredictionState put: aPredictionState ].
+	(first variantLike: aPredictionState) ifNotNil: [ :known | ^ known ].
+	self keep: aPredictionState number: first number.
+	first addVariant: aPredictionState.
+	^ aPredictionState
 ]
 
 { #category : 'accessing' }

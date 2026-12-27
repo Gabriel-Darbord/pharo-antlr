@@ -175,6 +175,14 @@ AntlrConfigurationSet >> leavesDecisionRule [
 	^ leavesDecisionRule
 ]
 
+{ #category : 'comparing' }
+AntlrConfigurationSet >> leavesDecisionRuleLike: aConfigurationSet [
+	"Answer whether the same elements have left the rule of the decision. aConfigurationSet is equal to me, and I am new, so I can still tell where my elements are."
+
+	^ aConfigurationSet configurations allSatisfy: [ :each |
+		  (known at: each key ifAbsent: [ nil ]) hasLeftDecisionRule == each hasLeftDecisionRule ]
+]
+
 { #category : 'printing' }
 AntlrConfigurationSet >> printOn: aStream [
 

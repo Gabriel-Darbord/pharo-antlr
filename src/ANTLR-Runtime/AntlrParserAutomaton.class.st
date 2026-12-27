@@ -16,6 +16,7 @@ Internal representation
 	fullStacks: makes the stacks of the predictions in full context
 	callPaths: the path with no call, for each prediction mode
 	fullCount: how many caches there are for full contexts
+	predictorCount: how many predictors have used me
 	closures: for each state, what can be reached from it in its rule without a condition
 	ranks: for each rule, a number that is smaller than those of the rules it can begin with
 	loops: for each rule, the loop over its operators when it is left-recursive
@@ -42,7 +43,8 @@ Class {
 		'fullCount',
 		'ranks',
 		'loops',
-		'loopReturns'
+		'loopReturns',
+		'predictorCount'
 	],
 	#category : 'ANTLR-Runtime-Predicting',
 	#package : 'ANTLR-Runtime',
@@ -297,6 +299,7 @@ AntlrParserAutomaton >> network: aNetwork [
 		            yourself.
 	looks := Array new: aNetwork states size.
 	closures := Array new: aNetwork states size.
+	predictorCount := 0.
 	self collectLoops.
 	failure := AntlrPredictionState new
 		           prediction: 0;
@@ -305,6 +308,13 @@ AntlrParserAutomaton >> network: aNetwork [
 		            prediction: 0;
 		            yourself.
 	self forget
+]
+
+{ #category : 'caching' }
+AntlrParserAutomaton >> nextPredictorNumber [
+	"Each predictor has a number of its own, so that it can tell which states it has met."
+
+	^ predictorCount := predictorCount + 1
 ]
 
 { #category : 'accessing' }

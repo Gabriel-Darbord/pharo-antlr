@@ -1,14 +1,20 @@
 "
 I am what a prediction knows after some tokens, and I am kept for the next predictions. I know the state after each token that was already seen.
 
+Two states can differ only in this: which configurations have left the rule of the decision. They are variants of each other. ANTLR takes them for the same state, and keeps the one that it made first. They go on to the same alternatives, but after an error they can choose different ones. So each parser takes the variant that it met first. Then a text gives the same result as in a new parser of ANTLR, whatever was read before.
+
 Internal representation
-	number: my place among the states of the decision, from 0
+	number: my place among the states of the decision, from 0. Variants have the same number
 	configurations: where the prediction can be
+	types: the token types in targets, or nil when there is a place for each type
 	targets: the next state for each token type. The end of the source has the first place.
+	maxTokenType: the greatest token type
 	prediction: the alternative to take, 0 when the tokens alone do not tell it, or nil when more tokens are needed
 	conflict: a bit for each alternative that is still possible
 	isFullContextNeeded: whether the rules around the decision must be looked at
 	choices: associations from a condition to its alternative, when conditions decide, else nil
+	variants: my variants and me, in the order they were found, or nil when I have none
+	predictorNumber: the number of the last predictor that met me before my variants
 "
 Class {
 	#name : 'AntlrPredictionState',
@@ -22,7 +28,9 @@ Class {
 		'isFullContextNeeded',
 		'choices',
 		'types',
-		'maxTokenType'
+		'maxTokenType',
+		'variants',
+		'predictorNumber'
 	],
 	#category : 'ANTLR-Runtime-Predicting',
 	#package : 'ANTLR-Runtime',
@@ -36,6 +44,14 @@ AntlrPredictionState >> = anObject [
 	self == anObject ifTrue: [ ^ true ].
 	self class = anObject class ifFalse: [ ^ false ].
 	^ self isFinal == anObject isFinal and: [ configurations = anObject configurations ]
+]
+
+{ #category : 'variants' }
+AntlrPredictionState >> addVariant: aState [
+
+	| all |
+	all := (variants ifNil: [ { self } ]) copyWith: aState.
+	all do: [ :each | each variants: all ]
 ]
 
 { #category : 'accessing' }
@@ -149,6 +165,12 @@ AntlrPredictionState >> prediction: anObject [
 	prediction := anObject
 ]
 
+{ #category : 'accessing' }
+AntlrPredictionState >> predictorNumber [
+
+	^ predictorNumber
+]
+
 { #category : 'printing' }
 AntlrPredictionState >> printOn: aStream [
 	"As ANTLR shows a state: a colon when it is final, and a hat when it needs the full context."
@@ -199,6 +221,36 @@ AntlrPredictionState >> targetsDo: aBlock [
 	"Evaluate aBlock with each token type that is known, in order, and with the state after it."
 
 	-1 to: maxTokenType do: [ :type | (self targetFor: type) ifNotNil: [ :target | aBlock value: type value: target ] ]
+]
+
+{ #category : 'variants' }
+AntlrPredictionState >> variantLike: aState [
+	"aState is new and equal to me. Answer the variant with no difference at all, or nil."
+
+	^ (variants ifNil: [ { self } ])
+		  detect: [ :each | aState configurations leavesDecisionRuleLike: each configurations ]
+		  ifNone: [ nil ]
+]
+
+{ #category : 'variants' }
+AntlrPredictionState >> variantMetBy: anInteger [
+	"Answer the variant that the predictor with this number met first. When it has met none of us yet, this is me."
+
+	predictorNumber = anInteger ifTrue: [ ^ self ].
+	variants ifNotNil: [ variants detect: [ :each | each predictorNumber = anInteger ] ifFound: [ :each | ^ each ] ].
+	predictorNumber := anInteger
+]
+
+{ #category : 'accessing' }
+AntlrPredictionState >> variants [
+
+	^ variants
+]
+
+{ #category : 'accessing' }
+AntlrPredictionState >> variants: aCollection [
+
+	variants := aCollection
 ]
 
 { #category : 'changing' }

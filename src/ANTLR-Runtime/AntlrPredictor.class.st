@@ -9,6 +9,8 @@ Internal representation
 	automaton: the parser automaton, with the caches of all decisions
 	parser: the parser I work for
 	simulation: goes through the network without context
+	orderedSimulation: does the same where the order of the paths matters
+	fullSimulation: goes through the network with the full context
 	cache: the cache of the decision I am at
 	start: the place of the next token of the parser
 	mode: #ll, #sll to never look at the context, or #exactLL to read on until an ambiguity is certain
@@ -23,7 +25,8 @@ Class {
 		'cache',
 		'mode',
 		'start',
-		'fullSimulation'
+		'fullSimulation',
+		'orderedSimulation'
 	],
 	#category : 'ANTLR-Runtime-Predicting',
 	#package : 'ANTLR-Runtime',
@@ -70,6 +73,10 @@ AntlrPredictor >> automaton: anAutomaton [
 		              automaton: anAutomaton;
 		              stacks: anAutomaton stacks;
 		              yourself.
+	orderedSimulation := AntlrOrderedSimulation new
+		                     automaton: anAutomaton;
+		                     stacks: anAutomaton stacks;
+		                     yourself.
 	fullSimulation := AntlrSimulation new
 		                  automaton: anAutomaton;
 		                  predictor: self;
@@ -104,6 +111,7 @@ AntlrPredictor >> computeStart [
 
 	| configurations |
 	configurations := simulation startOf: cache on: automaton stacks root.
+	simulation dependsOnOrder ifTrue: [ configurations := orderedSimulation startOf: cache on: automaton stacks root ].
 	cache isPrecedenceDecision ifTrue: [ configurations := self filter: configurations ].
 	^ cache startFor: parser precedence put: (cache knownStateLike: (self newStateFor: configurations))
 ]

@@ -35,9 +35,17 @@ another way.
 - **Paths are joined before they enter a rule, and not after.** When many paths reach the same rule, the rule is followed
   once. There is one exception. At the loop of a left-recursive rule, the calls behind a path decide where it goes on. So
   only paths that decide the same there are joined, and the result is the same as if each path was followed alone.
+- **Paths are followed one by one where their order matters.** Joined paths do not give the order of ANTLR. Before the
+  first token of a decision, this order can change the result when there are predicates. There, `AntlrOrderedSimulation`
+  follows each path alone, in the order of ANTLR.
 - **The lexer groups characters.** Characters that no rule tells apart share a class. A state has one place for each
   class, and not one for each character.
 - **There are no generated classes.** The steps of a rule are objects.
+
+There is one known difference in the results, and only for a text with a syntax error. After an error, a prediction takes
+an alternative with which its rule has already ended. The runtime of ANTLR can take a state from an earlier prediction although it says
+something else about this. Then the tree and the errors depend on what was read before. Here such states are not the
+same, so a text gives the same result each time. It is the result that ANTLR gives when it has learnt nothing yet.
 
 What a grammar learnt is in its two automata. The memory is never freed on its own, except that a parser forgets what it
 kept for full contexts when there are too many. `grammar parserAutomaton forget` frees what the parser learnt.

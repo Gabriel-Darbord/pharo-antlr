@@ -9,6 +9,15 @@ Class {
 	#tag : 'Runtime'
 }
 
+{ #category : 'private' }
+AntlrPredictionTest >> errorsAndTreeOf: aString with: aGrammar [
+
+	| parser tree |
+	parser := aGrammar parserOn: aString.
+	tree := parser parse asTreeString.
+	^ (parser errors collect: [ :each | each printString ] as: Array) , { tree }
+]
+
 { #category : 'helpers' }
 AntlrPredictionTest >> parse: aString with: aGrammar [
 	"Answer the tree and what the parser tells about its decisions."
@@ -17,6 +26,20 @@ AntlrPredictionTest >> parse: aString with: aGrammar [
 	parser := (AntlrGrammar fromString: aGrammar) parserOn: aString.
 	parser reportDecisions.
 	^ { parser parse asTreeString } , (parser errors collect: [ :each | each printString ])
+]
+
+{ #category : 'tests' }
+AntlrPredictionTest >> testActionStopsPredicatesBehindIt [
+	"The end of q can go on at the second r in two ways: behind the action, and without it. ANTLR takes the first one only, and so it does not ask the predicate there."
+
+	| grammar |
+	grammar := AntlrGrammar fromString: 'grammar G; s : r r EOF ; r : q | ; q : {false}? A r {act} ; A : ''a'' ;' code: [ :code |
+			           code
+				           predicate: 1 of: 'q' do: [ false ];
+				           ignoreActions ].
+	self
+		assert: (self errorsAndTreeOf: 'a' with: grammar)
+		equals: #( 'line 1:0 no viable alternative at input ''a''' '(s r (r a) <EOF>)' )
 ]
 
 { #category : 'tests' }
@@ -127,6 +150,17 @@ AntlrPredictionTest >> testPredicateFails [
 ]
 
 { #category : 'tests' }
+AntlrPredictionTest >> testPredicateInOperator [
+	"The precedence filter depends on the order in which the paths are found."
+
+	| grammar |
+	grammar := AntlrGrammar
+		           fromString: 'grammar G; s : e EOF ; e : e {true}? e e | D | E e A | e e ; A : ''a'' ; D : ''d'' ; E : ''e'' ;'
+		           code: [ :code | code predicate: 1 of: 'e' do: [ true ] ].
+	self assert: (self errorsAndTreeOf: 'dede' with: grammar) first equals: 'line 1:4 no viable alternative at input ''ede'''
+]
+
+{ #category : 'tests' }
 AntlrPredictionTest >> testSecondParseIsTheSame [
 	"The decisions that are kept from the first parse must not change the second one."
 
@@ -136,4 +170,18 @@ AntlrPredictionTest >> testSecondParseIsTheSame [
 	self assert: (grammar parse: '34a.b.5c.') asTreeString equals: first.
 	grammar parserAutomaton forget.
 	self assert: (grammar parse: '34a.b.5c.') asTreeString equals: first
+]
+
+{ #category : 'tests' }
+AntlrPredictionTest >> testTextsBeforeDoNotMatter [
+	"Two states that differ only in whether the rule of the decision has ended are not the same: after an error, this tells which alternative to take."
+
+	| source grammar expected |
+	source := 'grammar G; s : e e EOF ; e : e D B e | D | e D e | e B e ; B : ''b'' ; D : ''d'' ;'.
+	expected := #( 'line 1:5 missing ''d'' at ''<EOF>''' '(s (e (e d) d (e d)) (e (e d) b (e <missing ''d''>)) <EOF>)' ).
+	grammar := AntlrGrammar fromString: source.
+	self assert: (self errorsAndTreeOf: 'ddddb' with: grammar) equals: expected.
+	grammar := AntlrGrammar fromString: source.
+	self errorsAndTreeOf: 'd' with: grammar.
+	self assert: (self errorsAndTreeOf: 'ddddb' with: grammar) equals: expected
 ]

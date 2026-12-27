@@ -3,6 +3,8 @@ I go through the network for a prediction. From the places where it can be, I fi
 
 I go through a rule that is called, and back to where the call was. Without the full context, I do not know who called the rule of the decision, so I go on after every call to it.
 
+I join paths and follow them together. So I do not find the configurations in the order of ANTLR. Before the first token, the order can matter: dependsOnOrder tells when. Then AntlrOrderedSimulation does the work again.
+
 Internal representation
 	automaton: the parser automaton, with the network
 	predictor: answers the predicates in full context
@@ -12,6 +14,7 @@ Internal representation
 	target: the configurations I am finding
 	isAtEnd: whether the token is the end of the source, which can be read any number of times
 	hasAskedPredicate: whether the result depends on a predicate of the user
+	hasStoppedAsking: whether a path came to an action, and so its predicates are not asked from there on
 	isPathTooShort: whether the result depends on a call that is not known
 	entries: a closure place for each configuration where I have been, without its stack
 	pending: the entries to go on from
@@ -34,7 +37,8 @@ Class {
 		'entries',
 		'pending',
 		'agenda',
-		'joinable'
+		'joinable',
+		'hasStoppedAsking'
 	],
 	#category : 'ANTLR-Runtime-Predicting',
 	#package : 'ANTLR-Runtime',
@@ -117,6 +121,7 @@ AntlrSimulation >> beFull [
 AntlrSimulation >> begin [
 
 	hasAskedPredicate := false.
+	hasStoppedAsking := false.
 	isPathTooShort := false.
 	isAtEnd := false.
 	target := self newSet.
@@ -212,6 +217,21 @@ AntlrSimulation >> close: aConfiguration depth: anInteger [
 ]
 
 { #category : 'closing' }
+AntlrSimulation >> closeBehindAction: aConfiguration [
+	"A predicate behind an action may need what the action does, so from here on predicates are not asked."
+
+	hasStoppedAsking := true.
+	self close: aConfiguration depth: self blindDepth
+]
+
+{ #category : 'closing' }
+AntlrSimulation >> closeOutside: aConfiguration depth: anInteger [
+	"Go on after a call to the rule of the decision."
+
+	self close: aConfiguration depth: anInteger
+]
+
+{ #category : 'closing' }
 AntlrSimulation >> closePending [
 	"Find everything that can be reached without a token."
 
@@ -229,6 +249,15 @@ AntlrSimulation >> comesBackToLoop: aConfiguration [
 	^ (self returnsToLoop: aConfiguration stack in: aConfiguration state ruleIndex) ifNil: [
 			  isPathTooShort := true.
 			  false ]
+]
+
+{ #category : 'testing' }
+AntlrSimulation >> dependsOnOrder [
+	"Answer whether my last answer can be another one when each path is followed alone. AntlrOrderedSimulation tells why."
+
+	target hasConditions ifFalse: [ ^ false ].
+	(hasStoppedAsking and: [ target leavesDecisionRule ]) ifTrue: [ ^ true ].
+	^ filterRule isNotNil and: [ target hasStateWithStacksFor: 1 ]
 ]
 
 { #category : 'closing' }
@@ -326,7 +355,7 @@ AntlrSimulation >> leaveOutermostRule: aConfiguration depth: anInteger [
 			^ self ].
 	aConfiguration state transitions do: [ :each |
 			self
-				close: (aConfiguration
+				closeOutside: (aConfiguration
 						 leaveRuleTo: each target
 						 isFilterExempt: (filterRule isNotNil and: [ each outermostPrecedenceReturn = filterRule ]))
 				depth: (self depthOutside: anInteger) ]

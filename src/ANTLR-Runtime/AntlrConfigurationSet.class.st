@@ -109,6 +109,16 @@ AntlrConfigurationSet >> hasRuleStop [
 	^ configurations anySatisfy: [ :each | each state isRuleStop ]
 ]
 
+{ #category : 'testing' }
+AntlrConfigurationSet >> hasStateWithStacksFor: anAlternative [
+	"Answer whether anAlternative is at one state with two different stacks. Then the two have different conditions."
+
+	| found |
+	found := IdentityDictionary new.
+	^ configurations anySatisfy: [ :each |
+		  each alternative = anAlternative and: [ (found at: each state ifAbsentPut: [ each stack ]) ~~ each stack ] ]
+]
+
 { #category : 'comparing' }
 AntlrConfigurationSet >> hash [
 	"The order of my elements says nothing."

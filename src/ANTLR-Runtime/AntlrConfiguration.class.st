@@ -96,11 +96,13 @@ AntlrConfiguration >> isFilterExempt: anObject [
 
 { #category : 'comparing' }
 AntlrConfiguration >> isSameAs: aConfiguration [
+	"The number of rules that I have left says nothing, but whether I have left one does: then the rule of the decision can end here."
 
 	^ stack == aConfiguration stack and: [
 			  state == aConfiguration state and: [
 					  alternative = aConfiguration alternative and: [
-						  condition == aConfiguration condition and: [ isFilterExempt == aConfiguration isFilterExempt ] ] ] ]
+							  condition == aConfiguration condition and: [
+								  isFilterExempt == aConfiguration isFilterExempt and: [ outerDepth > 0 == (aConfiguration outerDepth > 0) ] ] ] ] ]
 ]
 
 { #category : 'accessing' }

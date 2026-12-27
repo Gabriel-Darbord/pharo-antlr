@@ -32,7 +32,7 @@ jobs:
           ref: f78555a0a2325036d14bb8c36ad4e78c262b1840
           path: upstream/antlr4
           sparse-checkout: runtime-testsuite/resources/org/antlr/v4/test/runtime/descriptors
-      - uses: hpi-swa/setup-smalltalkCI@c0a3a3b942ac515b6c3846ca2f65802d353757ef # 1.6.3
+      - uses: hpi-swa/setup-smalltalkCI@bd371622e26479466c994aa017a562df71b26957 # 1.6.4
         with:
           smalltalk-image: ${{ inputs.smalltalk }}
       - run: smalltalkci -s ${{ inputs.smalltalk }}

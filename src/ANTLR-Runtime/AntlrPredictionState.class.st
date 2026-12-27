@@ -29,6 +29,15 @@ Class {
 	#tag : 'Predicting'
 }
 
+{ #category : 'comparing' }
+AntlrPredictionState >> = anObject [
+	"The state before the first token is never final. Another state can have the same configurations and be final, when the source ends there."
+
+	self == anObject ifTrue: [ ^ true ].
+	self class = anObject class ifFalse: [ ^ false ].
+	^ self isFinal == anObject isFinal and: [ configurations = anObject configurations ]
+]
+
 { #category : 'accessing' }
 AntlrPredictionState >> choices [
 
@@ -79,6 +88,12 @@ AntlrPredictionState >> firstInConflict [
 	"Answer the number of the first alternative that is still possible."
 
 	^ conflict lowBit
+]
+
+{ #category : 'comparing' }
+AntlrPredictionState >> hash [
+
+	^ configurations hash
 ]
 
 { #category : 'initialization' }

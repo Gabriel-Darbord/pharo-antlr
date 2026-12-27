@@ -36,9 +36,9 @@ AntlrDecisionCache >> isPrecedenceDecision [
 
 { #category : 'accessing' }
 AntlrDecisionCache >> knownStateLike: aPredictionState [
-	"Answer the state that has the same configurations, or keep this one."
+	"Answer the state that is equal to this one, or keep this one."
 
-	^ states at: aPredictionState configurations ifAbsentPut: [
+	^ states at: aPredictionState ifAbsentPut: [
 			  aPredictionState configurations freeze.
 			  aPredictionState
 				  number: states size;

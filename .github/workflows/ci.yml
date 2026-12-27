@@ -1,0 +1,95 @@
+name: CI
+
+# Every push and pull request runs this workflow, so its gate always reports.
+# changes.yml tells whether the checks read what the change touches. If not,
+# they are skipped whole and take no runner. The job that no merge waits for
+# runs in optional.yml.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    uses: ./.github/workflows/changes.yml
+
+  tests:
+    needs: changes
+    if: needs.changes.outputs.pharo == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        smalltalk: [ Pharo64-13, Pharo64-14 ]
+    name: ${{ matrix.smalltalk }}
+    uses: ./.github/workflows/tests.yml
+    with:
+      smalltalk: ${{ matrix.smalltalk }}
+
+  # Parses the example files of some grammars of grammars-v4 with the official
+  # tool in Java and with this library. docs/conformance.md says how to compare
+  # all of them.
+  grammars:
+    name: Grammars of grammars-v4
+    needs: changes
+    if: needs.changes.outputs.pharo == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANTLR_GRAMMARS: ${{ github.workspace }}/upstream/grammars-v4
+      ANTLR_EXPECTED: ${{ github.workspace }}/upstream/expected
+      JAR: antlr4-4.13.2-complete.jar
+      JAR_SHA256: eae2dfa119a64327444672aff63e9ec35a20180dc5b8090b7a6ab85125df4d76
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Some have several modes, some are large, and some decide in ways that
+      # are hard to predict.
+      - name: Fetch the grammars
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: antlr/grammars-v4
+          ref: 7c0497a7a23f79a996e9636c5634ee5d0318edbb
+          path: upstream/grammars-v4
+          sparse-checkout: |
+            elixir
+            java/java8
+            json
+            kotlin/kotlin
+            mermaid
+            modelica
+            scss
+            solidity
+            sql/mysql/Positive-Technologies
+            sql/snowflake
+            sql/trino
+            sql/tsql
+            toml
+            vhdl/vhdl
+            xml
+      - name: Parse the example files in Java
+        run: |
+          curl -fsSL --retry 3 -o "upstream/$JAR" "https://repo1.maven.org/maven2/org/antlr/antlr4/4.13.2/$JAR"
+          echo "$JAR_SHA256  upstream/$JAR" | sha256sum --check
+          "$JAVA_HOME_17_X64/bin/java" -Xmx6g -Xss8m -cp "upstream/$JAR" scripts/ParseExamples.java "$ANTLR_GRAMMARS" "$ANTLR_EXPECTED" 30
+      - uses: hpi-swa/setup-smalltalkCI@c0a3a3b942ac515b6c3846ca2f65802d353757ef # 1.6.3
+        with:
+          smalltalk-image: Pharo64-14
+      - run: smalltalkci -s Pharo64-14
+        shell: bash
+
+  # The one check to require: it passes when every job above passed, or was
+  # skipped because the change touches nothing it checks. A skipped matrix job
+  # reports under its unexpanded name, so requiring the matrix's own names
+  # would wait forever.
+  gate:
+    name: All jobs passed
+    needs: [ changes, tests, grammars ]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check every job
+        run: test "${{ needs.changes.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}" = true

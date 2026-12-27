@@ -155,6 +155,14 @@ AntlrGrammarErrorTest >> testEndsBehindBrace [
 ]
 
 { #category : 'tests' }
+AntlrGrammarErrorTest >> testEscapeAboveUnicode [
+
+	self
+		assert: (self problemsOf: 'grammar AboveUnicode; s : ''a\u{110000}'' ; A : ''\u{10FFFF}'' ;')
+		equals: 'error(156): AboveUnicode.g4:1:28: \u{110000} is not a valid escape sequence'
+]
+
+{ #category : 'tests' }
 AntlrGrammarErrorTest >> testFragmentCommand [
 
 	self

@@ -316,7 +316,7 @@ AntlrGrammarScanner >> scanTokens [
 
 { #category : 'scanning' }
 AntlrGrammarScanner >> scanUnicodeEscapeFrom: anInteger [
-	"Read uXXXX or u{X...}. The backslash is at anInteger."
+	"Read uXXXX or u{X...}. The backslash is at anInteger. The greatest code point is 10FFFF."
 
 	| digits |
 	self advance.
@@ -325,7 +325,10 @@ AntlrGrammarScanner >> scanUnicodeEscapeFrom: anInteger [
 				self advance.
 				digits := self skipHexadecimalDigits: 10.
 				((digits between: 1 and: 6) and: [ self isAt: $} ])
-					ifTrue: [ self advance ]
+					ifTrue: [
+							self advance.
+							(AntlrEscapes readCodePointFrom: (text copyFrom: anInteger + 2 to: position - 1) readStream) ifNil: [
+								self reportEscapeFrom: anInteger to: position - 1 ] ]
 					ifFalse: [ self reportEscapeFrom: anInteger to: position - 1 ] ]
 		ifFalse: [
 				digits := self skipHexadecimalDigits: 4.

@@ -28,6 +28,26 @@ AntlrPredictionTest >> testAmbiguityTakesTheFirst [
 ]
 
 { #category : 'tests' }
+AntlrPredictionTest >> testEndOfSourceDecides [
+	"Every alternative can come to the end of the first rule without a token, and the source ends there."
+
+	#( #( 'grammar G; s : A y? ; y : ; A : [a] ;' 'a' '(s a y)' ) #( 'grammar G; s : r ; r : | ; A : [a] ;'
+	      '' '(s r)' ) #( 'grammar G; s : A ( | ) ; A : [a] ;' 'a' '(s a)' ) ) do: [ :each |
+		self assert: ((AntlrGrammar fromString: each first) parse: each second) asTreeString equals: each last ]
+]
+
+{ #category : 'tests' }
+AntlrPredictionTest >> testEndOfSourceWithPredicates [
+
+	| grammar |
+	grammar := AntlrGrammar fromString: 'grammar G; s : A eos ; eos : {false}? | {true}? ; A : ''a'' ;' code: [ :code |
+			           code
+				           predicate: 1 of: 'eos' do: [ false ];
+				           predicate: 2 of: 'eos' do: [ true ] ].
+	self assert: (grammar parse: 'a') asTreeString equals: '(s a eos)'
+]
+
+{ #category : 'tests' }
 AntlrPredictionTest >> testExactAmbiguity [
 
 	| parser |
@@ -50,6 +70,17 @@ AntlrPredictionTest >> testFullContext [
 				 'grammar T; s : ''$'' a | ''@'' b ; a : e ID ; b : e INT ID ; e : INT | ; ID : ''a''..''z''+ ; INT : ''0''..''9''+ ; WS : (''\n'' | '' '') -> skip ;')
 		equals: #( '(s $ (a (e 34) abc))' 'line 1:5 reportAttemptingFullContext d=1 (e), input=''34abc'''
 			   'line 1:2 reportContextSensitivity d=1 (e), input=''34''' )
+]
+
+{ #category : 'tests' }
+AntlrPredictionTest >> testLongChainOfAmbiguousOperators [
+	"The minus is in two alternatives, so each loop around it must be looked at. When all the stacks are compared with each other, this takes longer than a test may take."
+
+	| grammar text |
+	grammar := AntlrGrammar fromString:
+		           'grammar G; s : e EOF ; e : ''*'' e | ID | <assoc=right> e (''+'' | ''-'') e | e ''>'' e | e ''-'' e ; ID : [a-z] ; WS : '' '' -> skip ;'.
+	text := String streamContents: [ :stream | (1 to: 401) do: [ :each | stream << 'a' ] separatedBy: [ stream << ' - ' ] ].
+	self assert: ((grammar parse: text) asTreeString occurrencesOf: $a) equals: 401
 ]
 
 { #category : 'tests' }

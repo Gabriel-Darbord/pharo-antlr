@@ -55,6 +55,20 @@ decisions again each time they meet them. This library [keeps them](design.md). 
 Elixir gain much more than the others. It takes memory: Snowflake and Elixir learn more here than in Python. Where the
 full context is rare, as in Modelica, the two are much closer.
 
+### Where this library is slower
+
+The first text can be much slower here than in Java when one operator is in two alternatives of a rule, as the minus is
+here:
+
+```antlr
+e : ID | <assoc=right> e ('+' | '-') e | e '-' e ;
+```
+
+Each minus then needs the full context, and this context grows with each operator. So the time grows with the square of
+the length of the chain. A chain of 400 such operators takes about one second the first time, where Java takes a few
+hundredths of a second. The second time takes hundredths of a second here too. To avoid this, write each operator in one
+alternative only.
+
 ## The memory it takes
 
 What a grammar learnt stays until you free it.

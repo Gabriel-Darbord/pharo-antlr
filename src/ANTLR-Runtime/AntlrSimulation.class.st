@@ -13,7 +13,7 @@ Internal representation
 	isAtEnd: whether the token is the end of the source, which can be read any number of times
 	hasAskedPredicate: whether the result depends on a predicate of the user
 	isPathTooShort: whether the result depends on a call that is not known
-	entries: for each place where I have been, its closure entries
+	entries: a closure place for each configuration where I have been, without its stack
 	pending: the entries to go on from
 	agenda: the order to take them in, as numbers
 	joinable: whether two parent stacks can be joined, by the numbers of the two
@@ -40,6 +40,13 @@ Class {
 	#package : 'ANTLR-Runtime',
 	#tag : 'Predicting'
 }
+
+{ #category : 'accessing' }
+AntlrSimulation class >> maxLevels [
+	"Answer how many calls I compare to find out whether two stacks can be joined. In a long chain of operators the stacks have hundreds of calls, and they differ only at the last one."
+
+	^ 8
+]
 
 { #category : 'closing' }
 AntlrSimulation >> addPending: anEntry [
@@ -128,48 +135,76 @@ AntlrSimulation >> blindDepth [
 
 { #category : 'testing' }
 AntlrSimulation >> canJoin: aStack with: anotherStack in: aRuleIndex [
-	"Answer whether to follow both stacks together finds the same as to follow each one alone. aRuleIndex is the rule that the prediction is in. The loops of left-recursive rules look at a stack to decide where to go on, so both must decide the same: here, and in each rule that both return to."
+	"Answer whether to follow both stacks together finds the same as to follow each one alone. aRuleIndex is the rule that the prediction is in.
+	I can answer false although it is true, when it takes too long to find out. This is never wrong, because then each stack is followed alone."
 
-	| one other |
-	aStack == anotherStack ifTrue: [ ^ true ].
-	(self returnsToLoop: aStack in: aRuleIndex) == (self returnsToLoop: anotherStack in: aRuleIndex) ifFalse: [ ^ false ].
-	one := other := 1.
-	[ one <= aStack size and: [ other <= anotherStack size ] ] whileTrue: [
-			| state otherState |
-			state := aStack returnStateAt: one.
-			otherState := anotherStack returnStateAt: other.
-			(state = otherState and: [ (self canJoinParent: (aStack parentAt: one) with: (anotherStack parentAt: other) at: state) not ])
-				ifTrue: [ ^ false ].
-			state <= otherState ifTrue: [ one := one + 1 ].
-			otherState <= state ifTrue: [ other := other + 1 ] ].
-	^ true
+	^ self
+		  canJoin: aStack
+		  with: anotherStack
+		  in: aRuleIndex
+		  levels: self class maxLevels
 ]
 
 { #category : 'testing' }
-AntlrSimulation >> canJoinParent: aStack with: anotherStack at: aStateNumber [
-	"The same parents come again and again, so I remember the answer. The two stacks are enough as the key: the calls on a stack lead into one rule only, so the same two never come with another rule."
+AntlrSimulation >> canJoin: aStack with: anotherStack in: aRuleIndex levels: anInteger [
+	"The loops of left-recursive rules look at a stack to decide where to go on, so both must decide the same: here, and in each rule that both return to. anInteger is how many calls I may still compare."
+
+	aStack == anotherStack ifTrue: [ ^ true ].
+	anInteger = 0 ifTrue: [ ^ false ].
+	^ (self returnsToLoop: aStack in: aRuleIndex) == (self returnsToLoop: anotherStack in: aRuleIndex) and: [
+		  self canJoinParentsOf: aStack with: anotherStack levels: anInteger - 1 ]
+]
+
+{ #category : 'testing' }
+AntlrSimulation >> canJoinParent: aStack with: anotherStack at: aStateNumber levels: anInteger [
+	"The same parents come again and again, so I remember the answer. The two stacks are enough as the key: the calls on a stack lead into one rule only, so the same two never come with another rule. They can come with more levels than the first time. Then the answer can be a false that is not needed, but not a wrong true."
 
 	| one other |
 	aStack == anotherStack ifTrue: [ ^ true ].
 	one := stacks numberOf: aStack.
 	other := stacks numberOf: anotherStack.
-	^ joinable
-		  at: ((one min: other) bitShift: 30) + (one max: other)
-		  ifAbsentPut: [ self canJoin: aStack with: anotherStack in: (automaton network stateAt: aStateNumber) ruleIndex ]
+	^ joinable at: ((one min: other) bitShift: 30) + (one max: other) ifAbsentPut: [
+			  self
+				  canJoin: aStack
+				  with: anotherStack
+				  in: (automaton network stateAt: aStateNumber) ruleIndex
+				  levels: anInteger ]
+]
+
+{ #category : 'testing' }
+AntlrSimulation >> canJoinParentsOf: aStack with: anotherStack levels: anInteger [
+	"Go through the return states of both in their order, and compare the parents where they are the same."
+
+	| one other |
+	one := other := 1.
+	[ one <= aStack size and: [ other <= anotherStack size ] ] whileTrue: [
+			| state otherState |
+			state := aStack returnStateAt: one.
+			otherState := anotherStack returnStateAt: other.
+			(state = otherState and: [
+					 (self
+						  canJoinParent: (aStack parentAt: one)
+						  with: (anotherStack parentAt: other)
+						  at: state
+						  levels: anInteger) not ]) ifTrue: [ ^ false ].
+			state <= otherState ifTrue: [ one := one + 1 ].
+			otherState <= state ifTrue: [ other := other + 1 ] ].
+	^ true
 ]
 
 { #category : 'closing' }
 AntlrSimulation >> close: aConfiguration depth: anInteger [
 	"Go on from here later, when all the ways to come here are known. anInteger is the number of rules that were called since the rule of the decision. It is -1 behind that rule, however far."
 
-	| known entry |
-	known := entries at: (aConfiguration keyAt: anInteger) ifAbsentPut: [ OrderedCollection new: 2 ].
-	entry := known
-		         detect: [ :each | self canJoin: each configuration stack with: aConfiguration stack in: aConfiguration state ruleIndex ]
-		         ifNone: [
-				         ^ self addPending: (known addLast: (AntlrClosureEntry new
-							             configuration: aConfiguration depth: anInteger;
-							             yourself)) ].
+	| place entry |
+	place := entries at: (aConfiguration keyAt: anInteger) ifAbsentPut: [ AntlrClosurePlace new ].
+	entry := place entryFor: aConfiguration in: self.
+	entry ifNil: [
+			entry := AntlrClosureEntry new
+				         configuration: aConfiguration depth: anInteger;
+				         yourself.
+			place add: entry in: self.
+			^ self addPending: entry ].
 	(entry configuration merge: aConfiguration with: stacks) ifFalse: [ ^ self ].
 	entry isPending ifTrue: [ ^ self ].
 	entry isPending: true.

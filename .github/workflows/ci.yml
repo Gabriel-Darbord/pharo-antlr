@@ -75,7 +75,7 @@ jobs:
           curl -fsSL --retry 3 -o "upstream/$JAR" "https://repo1.maven.org/maven2/org/antlr/antlr4/4.13.2/$JAR"
           echo "$JAR_SHA256  upstream/$JAR" | sha256sum --check
           "$JAVA_HOME_17_X64/bin/java" -Xmx6g -Xss8m -cp "upstream/$JAR" scripts/ParseExamples.java "$ANTLR_GRAMMARS" "$ANTLR_EXPECTED" 30
-      - uses: hpi-swa/setup-smalltalkCI@bd371622e26479466c994aa017a562df71b26957 # 1.6.4
+      - uses: hpi-swa/setup-smalltalkCI@64c789f2cac8fd933a36ec4f2d6c0b4ee1ca6452 # 1.6.6
         with:
           smalltalk-image: Pharo64-14
       - run: smalltalkci -s Pharo64-14
